@@ -1,0 +1,13 @@
+MON ANKIRA — INSTALLATION GITHUB PAGES
+
+1. Extraire ce ZIP.
+2. Ouvrir ou créer le dépôt GitHub mon-ankira.
+3. Add file > Upload files : déposer tout le CONTENU extrait, dossiers inclus.
+4. index.html doit être directement à la racine du dépôt, pas dans un dossier app ou un autre sous-dossier.
+5. Commit changes.
+6. Settings > Pages > Deploy from a branch > main > /(root) > Save.
+7. Utiliser ensuite le lien Visit site affiché par GitHub Pages.
+8. Ouvrir ce lien HTTPS sur le téléphone et installer Mon Ankira, puis lancer l’application depuis son icône.
+
+Ne pas téléverser le ZIP lui-même.
+Détail des étapes, limites de cette maquette et mises à jour : README.md.
