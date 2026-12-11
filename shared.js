@@ -4,7 +4,7 @@
  const PROFILE='mon-ankira.profile.v1', OFFER='mon-ankira.offer-test.v1';
  const KEYS={eau:'ankira_eau_v2',alimentation:'ankira-food-v1',plan72h:'ankira.plan72h.v1'};
  const MODULES=['eau','alimentation','plan72h'];
- const AVAILABLE=['eau'];
+ const AVAILABLE=MODULES.slice();
  const WATER_DEFAULTS={humanLiters:3,dogLiters:2,catLiters:0.25,hygiene:3,other:0};
  const WATER_LIMITS={humanLiters:[0.1,30],dogLiters:[0.1,30],catLiters:[0.05,10],hygiene:[0,100],other:[0,500]};
  const WATER_KEYS=Object.keys(WATER_DEFAULTS);
@@ -13,7 +13,7 @@
  function read(key,fallback=null){try{const x=localStorage.getItem(key);return x===null?fallback:JSON.parse(x);}catch{return fallback;}}
  function normalizeProfile(p,water=read(KEYS.eau)){
   if(!validProfile(p))return null;
-  const result={...p};for(const k of WATER_KEYS)result[k]=waterValueValid(k,p[k])?p[k]:waterValueValid(k,water?.[k])?water[k]:WATER_DEFAULTS[k];return result;
+  const food=read(KEYS.alimentation);const result={...p,poultry:p.poultry??food?.pets?.find(x=>x.id==='poultry')?.count??0,otherAnimals:p.otherAnimals??food?.pets?.find(x=>x.id==='other')?.count??0};for(const k of WATER_KEYS)result[k]=waterValueValid(k,p[k])?p[k]:waterValueValid(k,water?.[k])?water[k]:WATER_DEFAULTS[k];return result;
  }
  function profile(){return normalizeProfile(read(PROFILE));}
  function draftProfile(){

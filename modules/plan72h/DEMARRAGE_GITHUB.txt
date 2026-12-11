@@ -1,0 +1,56 @@
+ANKIRA PLAN 72H — PACK GITHUB V4.1
+
+1. PRÉPARER LES FICHIERS
+Téléchargez et décompressez le ZIP sur votre ordinateur.
+Ne déposez pas le ZIP lui-même sur GitHub.
+
+2. CRÉER LE DÉPÔT
+Connectez-vous au compte GitHub utilisé pour Ankira Eau.
+Créez un nouveau dépôt nommé, par exemple : ankira-plan-72h
+Pour l’offre GitHub gratuite, utilisez un dépôt public pour GitHub Pages.
+Ne remplacez pas les fichiers du dépôt de l’application Eau.
+
+3. AJOUTER LES FICHIERS
+Dans le nouveau dépôt : Add file > Upload files.
+Glissez les fichiers extraits directement à la racine :
+- index.html
+- manifest.webmanifest
+- sw.js
+- icon-192.png
+- icon-512.png
+- README.md
+- DEMARRAGE_GITHUB.txt
+Le fichier .nojekyll peut également être ajouté s’il apparaît dans votre explorateur. Ce fichier vide évite le traitement Jekyll ; il n’est pas indispensable pour les fichiers HTML/JS de cette application.
+Cliquez sur Commit changes pour enregistrer.
+À vérifier : index.html doit être visible immédiatement dans la liste principale du dépôt, pas dans un sous-dossier.
+
+4. ACTIVER LE SITE
+Dans le dépôt : Settings > Pages.
+Sous Build and deployment :
+- Source : Deploy from a branch
+- Branch : main
+- Folder : / (root)
+Cliquez sur Save.
+Attendez la fin du déploiement, puis utilisez le lien affiché par GitHub dans cette même rubrique Pages.
+Le nom exact de la branche peut différer si vous avez choisi une autre branche par défaut.
+
+5. UTILISER SUR TÉLÉPHONE
+Ouvrez le lien GitHub Pages dans Chrome sur Android.
+Attendez le premier chargement complet, puis utilisez Installer ou le menu du navigateur > Ajouter à l’écran d’accueil.
+Sur iPhone : Safari > Partager > Sur l’écran d’accueil.
+La possibilité d’installation dépend du navigateur et de son contexte. Le ZIP ouvert localement ne suffit pas à installer une PWA.
+Vérifiez la réouverture hors connexion après ce premier chargement.
+
+6. RETROUVER VOS DONNÉES
+Avant de quitter l’ancienne version : Mon foyer & sauvegardes > Exporter ma sauvegarde JSON.
+Sur la nouvelle adresse GitHub : Mon foyer & sauvegardes > Restaurer une sauvegarde.
+Un changement de domaine ne transfère pas automatiquement les données locales.
+Ne déposez jamais votre sauvegarde personnelle dans le dépôt public.
+
+7. MISES À JOUR
+Conservez toujours le même dépôt et la même adresse.
+Avant remplacement des fichiers, exportez une sauvegarde.
+Une prochaine version doit comporter une nouvelle version du cache dans sw.js pour rafraîchir les ressources installées.
+
+Documentation officielle vérifiée le 11 décembre 2026 :
+https://docs.github.com/en/pages/getting-started-with-github-pages/configuring-a-publishing-source-for-your-github-pages-site

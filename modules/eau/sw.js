@@ -1,0 +1,48 @@
+/* ANKIRA EAU PWA — v3.18.0. Increment VERSION at every published update. */
+const VERSION = '3.19.0';
+const SCOPE = self.registration.scope;
+const PREFIX = 'ankira-eau-pwa:' + SCOPE + ':';
+const CACHE = PREFIX + VERSION;
+const entry = new URL('index.html', SCOPE).href;
+const assets = ['ankira-household.js','ankira-household.css','ankira-support-client.js','index.html','bill-private-config.js','push-config.js','push-inbox.js','eau-followup.js','usage-sync.js','manifest.webmanifest','icons/icon-192.png','icons/icon-512.png','icons/icon-180.png','icons/maskable-512.png'].map(p=>new URL(p,SCOPE).href);
+self.addEventListener('install', event => {
+  event.waitUntil((async()=>{
+    const cache = await caches.open(CACHE);
+    await cache.addAll(assets.map(url=>new Request(url,{cache:'reload'})));
+  })());
+});
+self.addEventListener('activate', event => {
+  event.waitUntil((async()=>{
+    for(const key of await caches.keys()) if(key.startsWith(PREFIX)&&key!==CACHE) await caches.delete(key);
+    await self.clients.claim();
+  })());
+});
+self.addEventListener('message', event=>{if(event.data?.type==='ACTIVATE_UPDATE')event.waitUntil(self.skipWaiting());});
+self.addEventListener('fetch', event => {
+  const req=event.request;
+  if(req.method!=='GET')return;
+  const url=new URL(req.url), scope=new URL(SCOPE);
+  if(url.origin!==scope.origin||!url.pathname.startsWith(scope.pathname))return;
+  // Only cache the application shell, never API queries, maps or personal data.
+  if(req.mode==='navigate'&&(url.pathname===scope.pathname||url.pathname===new URL(entry).pathname)){
+    event.respondWith((async()=>{const cache=await caches.open(CACHE);return (await cache.match(entry))||fetch(req);})());return;
+  }
+  if(assets.includes(url.href))event.respondWith((async()=>{const cache=await caches.open(CACHE);return (await cache.match(req))||fetch(req);})());
+});
+self.addEventListener('push',event=>event.waitUntil((async()=>{
+ const x=event.data?.json();if(!x?.id||!x.title)return;
+ const d=await new Promise((resolve,reject)=>{const r=indexedDB.open('ankira-inbox',1);r.onupgradeneeded=()=>r.result.createObjectStore('messages',{keyPath:'id'});r.onsuccess=()=>resolve(r.result);r.onerror=reject});
+ await new Promise((resolve,reject)=>{const t=d.transaction('messages','readwrite');t.objectStore('messages').put(x);t.oncomplete=resolve;t.onerror=reject});d.close();
+ await self.registration.showNotification(x.title,{body:x.message,icon:'icons/icon-192.png',tag:x.id,data:{messageId:x.id,kind:x.kind,proposalId:x.proposal_id||null}});
+ for(const c of await self.clients.matchAll({type:'window'}))c.postMessage({type:'inbox'});
+})()));
+self.addEventListener('notificationclick',event=>{event.notification.close();event.waitUntil((async()=>{
+ const id=event.notification.data?.messageId;await recordUsageClick(id);
+ const proposal=event.notification.data?.proposalId;
+ const target=proposal?SCOPE+'#ankira-action='+encodeURIComponent(proposal):SCOPE;
+ const all=await self.clients.matchAll({type:'window',includeUncontrolled:true});
+ for(const c of all)if(c.url.startsWith(SCOPE)){c.postMessage({type:'ankira-usage-flush'});if(proposal)c.postMessage({type:'ankira-action',id:proposal});await c.focus();return;}
+ await self.clients.openWindow(target);
+})())});
+
+async function recordUsageClick(id){if(typeof id!=='string')return;let d;try{d=await new Promise((resolve,reject)=>{const r=indexedDB.open('ankira-usage-v1',1);r.onupgradeneeded=()=>{r.result.createObjectStore('events',{keyPath:'id'});r.result.createObjectStore('meta',{keyPath:'key'})};r.onsuccess=()=>resolve(r.result);r.onerror=reject});await new Promise((resolve,reject)=>{const t=d.transaction(['meta','events'],'readwrite'),r=t.objectStore('meta').get('enabled');r.onsuccess=()=>{if(r.result?.value===true)t.objectStore('events').put({id:crypto.randomUUID(),kind:'notification_opened',section:'inbox',occurred_at:new Date().toISOString(),details:{notification_id:id,source:'system'}})};t.oncomplete=resolve;t.onerror=reject})}catch{}finally{d?.close()}}

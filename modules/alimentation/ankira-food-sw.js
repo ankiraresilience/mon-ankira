@@ -1,0 +1,7 @@
+/* ANKIRA_FOOD_PWA_V3_5 — assets only; inventory stays in local storage. */
+const CACHE='ankira-food-shell-v3.6';
+const FILES=['./ankira-household.js','./ankira-household.css','./saphir.css?v=3.6','./saphir.js?v=3.6','./food-impact.js?v=3.6','./food-impact-ui.js?v=3.6','./index.html','./pwa.js?v=3.6','./scan-dates.js?v=3.6','./scan-flow.js?v=3.6','./ankira-food.webmanifest?v=3.6','./icon-192.png','./icon-512.png'];
+self.addEventListener('install',event=>event.waitUntil(caches.open(CACHE).then(cache=>cache.addAll(FILES))));
+self.addEventListener('message',event=>{if(event.data?.type==='SKIP_WAITING')self.skipWaiting();});
+self.addEventListener('activate',event=>event.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(key=>key.startsWith('ankira-food-shell-')&&key!==CACHE).map(key=>caches.delete(key)))).then(()=>self.clients.claim())));
+self.addEventListener('fetch',event=>{const request=event.request,url=new URL(request.url);if(request.method!=='GET'||url.origin!==self.location.origin)return;if(request.mode==='navigate'){event.respondWith(fetch(request).then(response=>{if(response.ok&&response.headers.get('content-type')?.includes('text/html')&&!response.redirected){const copy=response.clone();event.waitUntil(caches.open(CACHE).then(cache=>cache.put('./index.html',copy)));}return response;}).catch(()=>caches.match('./index.html')));return;}if(FILES.some(file=>new URL(file,self.registration.scope).href===url.href)){event.respondWith(caches.match(request,{ignoreSearch:true}).then(cached=>cached||fetch(request)));}});

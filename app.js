@@ -16,11 +16,11 @@ function card(name){
 
 function requestModule(name){
  if(!M.AVAILABLE.includes(name))return;
- if(!M.profile()){
+ if(!M.profile()||!AnkiraHousehold.approved()){
   const dialog=$('householdWarning');if(typeof dialog.showModal==='function'){if(!dialog.open)dialog.showModal();}else toast('Attention, vous n’avez pas renseigné votre foyer. Cliquez en bas à droite sur Mon foyer.');
   $('householdNav').classList.add('needs-attention');return;
  }
- toast('Votre foyer est configuré. L’accès à l’application Eau sera relié ici prochainement.');
+ if(location.hash==='#module/'+name)navigate();else location.hash='module/'+name;
 }
 $('closeHouseholdWarning').onclick=()=>{$('householdWarning').close();$('householdNav').focus();};
 $('householdNav').addEventListener('click',()=>$('householdNav').classList.remove('needs-attention'));
@@ -96,15 +96,15 @@ $('householdForm').addEventListener('input',renderHouseholdNeeds);
 function render(fillProfile=false){
  $('homeCards').replaceChildren(...M.MODULES.map(card));const p=M.profile();$('householdTitle').textContent=p?'Mon foyer':'Configurer mon foyer';$('householdSummary').textContent=p?(p.adults+p.teens+p.children)+' personne(s) · '+(p.dogs+p.cats)+' chien(s) et chat(s)':'Une seule fois, pour toutes mes applications.';
  $('householdNavHint').textContent=p?'Configuré':'À compléter';$('householdNav').classList.toggle('is-unset',!p);renderAccount();renderAssociation(fillProfile);
- if(fillProfile){const draft=M.draftProfile();for(const key of ['adults','teens','children','dogs','cats','postal',...M.WATER_KEYS])$('householdForm').elements[key].value=draft[key];}renderHouseholdNeeds();renderInsights();
+ if(fillProfile){const draft=M.draftProfile();for(const key of ['adults','teens','children','dogs','cats','postal','poultry','otherAnimals',...M.WATER_KEYS])$('householdForm').elements[key].value=draft[key]??0;}renderHouseholdNeeds();renderInsights();
 }
 function loadModule(frame,name){frame.src='modules/'+name+'/index.html';}
-function warmSummary(){if(!M.read(M.KEYS.eau))return;if(lastModule==='eau')return;if(warmFrame)warmFrame.remove();warmFrame=document.createElement('iframe');warmFrame.hidden=true;warmFrame.title='Mise à jour des indicateurs Eau';warmFrame.setAttribute('aria-hidden','true');document.body.append(warmFrame);loadModule(warmFrame,'eau');}
+function warmSummary(){if(!AnkiraHousehold.approved())return;if(!M.read(M.KEYS.eau))return;if(lastModule==='eau')return;if(warmFrame)warmFrame.remove();warmFrame=document.createElement('iframe');warmFrame.hidden=true;warmFrame.title='Mise à jour des indicateurs Eau';warmFrame.setAttribute('aria-hidden','true');document.body.append(warmFrame);loadModule(warmFrame,'eau');}
 function navigate(){
  let route=location.hash.slice(1)||'accueil';if(route==='modules')route='accueil';const parts=route.split('/'),name=parts[0]==='module'?parts[1]:null,section=parts[2]||null;
  if(name&&!M.AVAILABLE.includes(name)){location.replace('#accueil');return;}
- if(name){location.replace('#accueil');requestModule(name);return;}
- const target=route==='abonnement'||route==='desabonnement'?'accountRequest':route==='foyer'?'foyer':'accueil';if(target==='accountRequest')renderRequest(route==='desabonnement'?'cancel':'subscribe');for(const view of document.querySelectorAll('main>.view'))view.hidden=view.id!==target;
+ if(name&&(!M.profile()||!AnkiraHousehold.approved())){location.replace('#accueil');requestModule(name);return;}
+ const target=name?'moduleView':route==='abonnement'||route==='desabonnement'?'accountRequest':route==='foyer'?'foyer':'accueil';if(target==='accountRequest')renderRequest(route==='desabonnement'?'cancel':'subscribe');for(const view of document.querySelectorAll('main>.view'))view.hidden=view.id!==target;
  for(const a of document.querySelectorAll('.bottom-nav a')){if(a.hash==='#'+(name?'accueil':target))a.setAttribute('aria-current','page');else a.removeAttribute('aria-current');}
  document.body.classList.toggle('module-open',!!name);
  if(name){$('moduleTitle').textContent=MODULES[name].title;$('moduleFrame').hidden=false;if(warmFrame){warmFrame.remove();warmFrame=null;}if(lastModule!==name){lastModule=name;loadModule($('moduleFrame'),name);$('moduleFrame').onload=()=>{if(section)$('moduleFrame').contentWindow.postMessage({type:'mon-ankira-open',section},location.origin==='null'?'*':location.origin);};}else if(section)$('moduleFrame').contentWindow.postMessage({type:'mon-ankira-open',section},location.origin==='null'?'*':location.origin);}
@@ -147,7 +147,15 @@ function installationGate(){const gate=!preview&&!installed();$('installGate').h
 window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();installPrompt=e;installationGate();});$('install').onclick=async()=>{if(installPrompt){await installPrompt.prompt();await installPrompt.userChoice;installPrompt=null;installationGate();}else installationGate();};window.addEventListener('appinstalled',()=>{installPrompt=null;$('installHelp').textContent='Installation effectuée. Ouvrez maintenant Mon Ankira depuis son icône.';});window.matchMedia('(display-mode: standalone)').addEventListener('change',installationGate);
 window.addEventListener('hashchange',()=>{navigate();installationGate();});window.addEventListener('online',connection);window.addEventListener('offline',connection);
 window.addEventListener('message',event=>{if(event.origin!==location.origin||![warmFrame?.contentWindow,$('moduleFrame').contentWindow].includes(event.source))return;if(event.data?.type==='mon-ankira-summary')renderInsights();});
-window.addEventListener('storage',event=>{if(event.key===Association.KEY)renderAssociation(true);else if(event.key===A.KEY)renderAccount();else if(event.key?.startsWith(I.PREFIX))renderInsights();else if(event.key===M.PROFILE){render(true);warmSummary();}});
+window.addEventListener('storage',event=>{if(event.key===Association.KEY)renderAssociation(true);else if(event.key===A.KEY)renderAccount();else if(event.key?.startsWith(I.PREFIX))renderInsights();else if(event.key===M.PROFILE&&!window.MonHouseholdDraft?.dirty){render(true);window.MonHouseholdDraft?.snapshot();warmSummary();}});
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'){renderInsights();installationGate();}});
 render(true);connection();navigate();installationGate();
 if(!preview&&'serviceWorker'in navigator&&window.isSecureContext){navigator.serviceWorker.register('./sw.js',{scope:'./'}).then(async r=>{swReg=r;await navigator.serviceWorker.ready;swReg=await navigator.serviceWorker.getRegistration();/* Eau and the common shell are downloaded atomically during SW installation. */}).catch(()=>{toast('Le mode hors connexion n’est pas encore prêt. Réessayez avec Internet.');});}
+
+window.addEventListener('message',event=>{if(event.origin!==location.origin||event.data?.type!=='mon-ankira-push')return;location.hash='module/eau/'+encodeURIComponent(event.data.section||'inbox')});
+navigator.serviceWorker?.addEventListener('message',event=>{if(event.data?.type==='mon-ankira-push')location.hash='module/eau/'+encodeURIComponent(event.data.section||'inbox');if(event.data?.type==='inbox')$('moduleFrame').contentWindow?.postMessage({type:'ankira-inbox-refresh'},location.origin)});
+let monReload=false;navigator.serviceWorker?.addEventListener('controllerchange',()=>{if(monReload)location.reload()});
+function monOfferUpdate(){const ready=!!swReg?.waiting;$('monApplyUpdate').hidden=!ready;if(ready)$('monUpdateStatus').textContent='Mise à jour prête. Enregistrez vos brouillons avant activation.';}
+$('monCheckUpdate').onclick=async()=>{if(!swReg)return toast('Le service hors connexion n’est pas encore prêt.');try{await swReg.update();setTimeout(monOfferUpdate,500)}catch{$('monUpdateStatus').textContent='Vérification impossible ; version actuelle conservée.'}};
+$('monApplyUpdate').onclick=()=>{if(swReg?.waiting&&confirm('Enregistrez vos brouillons avant de recharger. Appliquer la mise à jour sans effacer vos données ?')){monReload=true;swReg.waiting.postMessage({type:'ACTIVATE_UPDATE'})}};
+if('serviceWorker'in navigator)navigator.serviceWorker.getRegistration().then(r=>{if(!r)return;swReg=r;monOfferUpdate();r.addEventListener('updatefound',()=>{r.installing?.addEventListener('statechange',()=>setTimeout(monOfferUpdate,50))})});
