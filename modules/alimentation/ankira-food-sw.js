@@ -1,6 +1,6 @@
 /* ANKIRA_FOOD_PWA_V3_5 — assets only; inventory stays in local storage. */
-const CACHE='ankira-food-shell-v3.6';
-const FILES=['./ankira-household.js','./ankira-household.css','./saphir.css?v=3.6','./saphir.js?v=3.6','./food-impact.js?v=3.6','./food-impact-ui.js?v=3.6','./index.html','./pwa.js?v=3.6','./scan-dates.js?v=3.6','./scan-flow.js?v=3.6','./ankira-food.webmanifest?v=3.6','./icon-192.png','./icon-512.png'];
+const CACHE='ankira-food-shell-v3.7-20261212';
+const FILES=['./ui-cleanup.js','./scan-phone.svg','./ankira-household.js','./ankira-household.css','./saphir.css?v=3.6','./saphir.js?v=3.6','./food-impact.js?v=3.6','./food-impact-ui.js?v=3.6','./index.html','./pwa.js?v=3.6','./scan-dates.js?v=3.6','./scan-flow.js?v=3.6','./ankira-food.webmanifest?v=3.6','./icon-192.png','./icon-512.png'];
 self.addEventListener('install',event=>event.waitUntil(caches.open(CACHE).then(cache=>cache.addAll(FILES))));
 self.addEventListener('message',event=>{if(event.data?.type==='SKIP_WAITING')self.skipWaiting();});
 self.addEventListener('activate',event=>event.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(key=>key.startsWith('ankira-food-shell-')&&key!==CACHE).map(key=>caches.delete(key)))).then(()=>self.clients.claim())));

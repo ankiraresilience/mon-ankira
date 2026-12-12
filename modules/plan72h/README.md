@@ -1,47 +1,18 @@
-# Ankira — Plan 72 heures intelligent
+PLAN 72 H V4.3
+Le bandeau Foyer utilisé est masqué, ainsi que les éléments d’installation superflus. Le foyer commun et les données de matériel sont conservés. Le nettoyage du tableau de bord s’applique également lors de ses nouveaux rendus. Cette version ne crée pas de nouvelles actions d’économie pour Plan 72 h.
 
-Application HTML/PWA V4.1, prête à héberger avec GitHub Pages, sans compilation.
+MISE À JOUR DU 12 DÉCEMBRE 2026
 
-Consultez **DEMARRAGE_GITHUB.txt** pour la mise en ligne pas à pas.
+Installation : remplacez les fichiers dans le dépôt GitHub existant, sans changer l’adresse GitHub Pages. Déposez le contenu du ZIP à la racine du dépôt, pas le ZIP lui-même et pas un dossier supplémentaire. Conservez les fichiers de configuration spécifiques à votre hébergement si vous en avez ajouté (par exemple CNAME).
 
-## Fichiers à publier
+Avant la mise à jour, exportez vos sauvegardes depuis les applications. Cette mise à jour conserve les clés existantes des stocks, du foyer et des actions ; ne videz pas les données du navigateur.
 
-`index.html`, `manifest.webmanifest`, `sw.js`, `icon-192.png` et `icon-512.png` doivent rester ensemble, directement à la racine du dépôt.
+Après publication GitHub Pages, fermez puis rouvrez l’application avec Internet. Mon Ankira signale la mise à jour prête : appliquez-la depuis son accueil, après avoir enregistré les saisies en cours. Les modules intégrés sont mis à jour avec Mon Ankira.
 
-Dans **Settings > Pages**, choisissez **Deploy from a branch**, la branche **main** et le dossier **/ (root)**, puis **Save**. Le lien de votre application apparaîtra dans les réglages GitHub Pages après le déploiement.
+Synchronisation : les modules intégrés à Mon Ankira utilisent ses propres fichiers modules/. Mettez donc également à jour le dépôt Mon Ankira, même si les applications autonomes ont déjà été mises à jour. Pour partager les actions entre applications autonomes et Mon Ankira, utilisez le même navigateur et exactement la même origine HTTPS (protocole, nom d’hôte et port). Les chemins de dépôts peuvent différer : par exemple https://ankiraresilience.github.io/mon-ankira/ et https://ankiraresilience.github.io/ankira-eau-v3/ partagent la même origine. ankira.fr et ankiraresilience.github.io, deux navigateurs ou deux téléphones ne partagent pas ce stockage. Aucun partage entre appareils n’est ajouté dans cette livraison.
 
-## Fonctions incluses
-
-- Catalogue de 170 équipements, inventaire continu par catégorie et recherche.
-- Fiches simplifiées : quantités, poids estimé modifiable, origine, sac, rôle, caractéristiques et notes.
-- Volumes d’eau déclarés et simulation avec vérifications contextualisées.
-- Propositions de réutilisation issues du matériel déclaré.
-- Plan familial, adresses facultatives et fiche imprimable.
-- Sacs, référence de poids, historique, retrait d’une unité avec félicitation et annulation.
-- Contrôles ciblés des filtres, powerbanks, piles, pastilles, rations et médikit.
-- Boutons Saphir « VIA ABONNEMENT ACTIF » repris de l’application Eau.
-- Sauvegarde et restauration JSON, copie HTML personnelle, mode hors connexion après premier chargement.
-
-## Données et accès
-
-L’application distribuée ne contient aucune donnée personnelle préremplie. Les informations du foyer sont conservées dans le navigateur. Un changement d’adresse ou d’appareil nécessite l’import volontaire d’une sauvegarde. Les fichiers exportés ne doivent pas être publiés dans le dépôt.
-
-Cette distribution GitHub Pages est accessible par son lien, sans la connexion ChatGPT propre à l’ancienne adresse de test.
-
-## Accompagnement
-
-Le parcours consultant conserve l’export volontaire de la demande et l’import d’une réponse. Il n’envoie pas automatiquement l’inventaire. Cette distribution n’ajoute ni serveur de consultation, ni push, ni facturation.
-
-Les boutons Saphir reprennent le fonctionnement de démonstration de Mon Ankira : actif/inactif si ce statut existe sur la même origine ; parcours bêta ouvert sinon. Une mention « VIA ABONNEMENT ACTIF » ne constitue pas un contrôle de droits payants côté serveur.
-
-Le code postal et les scénarios ne déterminent pas à eux seuls l’exposition à un risque. Les consignes des autorités restent prioritaires.
-
-## Contrôles du pack
-
-- Syntaxe du JavaScript et du service worker vérifiée.
-- Ressources locales et icônes présentes.
-- Chemins relatifs et portée PWA compatibles avec un dépôt sous `/nom-du-depot/`.
-- Aucune donnée personnelle intégrée.
-- Diagnostic hors connexion ajusté au cache de cette distribution.
-
-Le déploiement effectif sur votre dépôt GitHub reste à réaliser avec le guide fourni.
+RÉFÉRENCES CONSULTÉES
+https://www.anses.fr/fr/article/date-limite-consommation-dlc-date-durabilite-minimale-ddm
+https://www.anses.fr/fr/article/eau-bouteille-eau-du-robinet-bonnes-pratiques-consommation
+https://developer.mozilla.org/en-US/docs/Web/API/MediaDevices/getUserMedia
+Ces sources fondent la distinction entre dates réelles, conditions de conservation et permission d’accès caméra. Elles ne fournissent pas une durée restante pour chaque produit scanné.

@@ -99,7 +99,11 @@ function render(fillProfile=false){
  if(fillProfile){const draft=M.draftProfile();for(const key of ['adults','teens','children','dogs','cats','postal','poultry','otherAnimals',...M.WATER_KEYS])$('householdForm').elements[key].value=draft[key]??0;}renderHouseholdNeeds();renderInsights();
 }
 function loadModule(frame,name){frame.src='modules/'+name+'/index.html';}
-function warmSummary(){if(!AnkiraHousehold.approved())return;if(!M.read(M.KEYS.eau))return;if(lastModule==='eau')return;if(warmFrame)warmFrame.remove();warmFrame=document.createElement('iframe');warmFrame.hidden=true;warmFrame.title='Mise à jour des indicateurs Eau';warmFrame.setAttribute('aria-hidden','true');document.body.append(warmFrame);loadModule(warmFrame,'eau');}
+function warmSummary(){
+ const frame=$('actionsFrame'),ready=AnkiraHousehold.approved();
+ $('actionsNeedsProfile').hidden=ready;frame.hidden=!ready;
+ if(ready&&(!frame.getAttribute('src')||frame.getAttribute('src')==='about:blank'))frame.src='modules/eau/index.html?surface=actions';
+}
 function navigate(){
  let route=location.hash.slice(1)||'accueil';if(route==='modules')route='accueil';const parts=route.split('/'),name=parts[0]==='module'?parts[1]:null,section=parts[2]||null;
  if(name&&!M.AVAILABLE.includes(name)){location.replace('#accueil');return;}
@@ -107,7 +111,7 @@ function navigate(){
  const target=name?'moduleView':route==='abonnement'||route==='desabonnement'?'accountRequest':route==='foyer'?'foyer':'accueil';if(target==='accountRequest')renderRequest(route==='desabonnement'?'cancel':'subscribe');for(const view of document.querySelectorAll('main>.view'))view.hidden=view.id!==target;
  for(const a of document.querySelectorAll('.bottom-nav a')){if(a.hash==='#'+(name?'accueil':target))a.setAttribute('aria-current','page');else a.removeAttribute('aria-current');}
  document.body.classList.toggle('module-open',!!name);
- if(name){$('moduleTitle').textContent=MODULES[name].title;$('moduleFrame').hidden=false;if(warmFrame){warmFrame.remove();warmFrame=null;}if(lastModule!==name){lastModule=name;loadModule($('moduleFrame'),name);$('moduleFrame').onload=()=>{if(section)$('moduleFrame').contentWindow.postMessage({type:'mon-ankira-open',section},location.origin==='null'?'*':location.origin);};}else if(section)$('moduleFrame').contentWindow.postMessage({type:'mon-ankira-open',section},location.origin==='null'?'*':location.origin);}
+ if(name){$('actionsFrame').src='about:blank';$('moduleTitle').textContent=MODULES[name].title;$('moduleFrame').hidden=false;if(warmFrame){warmFrame.remove();warmFrame=null;}if(lastModule!==name){lastModule=name;loadModule($('moduleFrame'),name);$('moduleFrame').onload=()=>{if(section)$('moduleFrame').contentWindow.postMessage({type:'mon-ankira-open',section},location.origin==='null'?'*':location.origin);};}else if(section)$('moduleFrame').contentWindow.postMessage({type:'mon-ankira-open',section},location.origin==='null'?'*':location.origin);}
  else{if(lastModule){$('moduleFrame').src='about:blank';lastModule=null;}$('moduleFrame').hidden=true;renderInsights();if(target==='accueil')warmSummary();}
  $('main').focus({preventScroll:true});window.scrollTo(0,0);
 }
@@ -146,7 +150,7 @@ function installationGate(){const gate=!preview&&!installed();$('installGate').h
 }
 window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();installPrompt=e;installationGate();});$('install').onclick=async()=>{if(installPrompt){await installPrompt.prompt();await installPrompt.userChoice;installPrompt=null;installationGate();}else installationGate();};window.addEventListener('appinstalled',()=>{installPrompt=null;$('installHelp').textContent='Installation effectuée. Ouvrez maintenant Mon Ankira depuis son icône.';});window.matchMedia('(display-mode: standalone)').addEventListener('change',installationGate);
 window.addEventListener('hashchange',()=>{navigate();installationGate();});window.addEventListener('online',connection);window.addEventListener('offline',connection);
-window.addEventListener('message',event=>{if(event.origin!==location.origin||![warmFrame?.contentWindow,$('moduleFrame').contentWindow].includes(event.source))return;if(event.data?.type==='mon-ankira-summary')renderInsights();});
+window.addEventListener('message',event=>{if(event.origin!==location.origin||![warmFrame?.contentWindow,$('moduleFrame').contentWindow,$('actionsFrame').contentWindow].includes(event.source))return;if(event.data?.type==='mon-ankira-summary')renderInsights();if(event.data?.type==='ankira-actions-height'&&event.source===$('actionsFrame').contentWindow)$('actionsFrame').style.height=Math.max(200,Math.min(20000,Number(event.data.height)||650))+'px';if(event.data?.type==='ankira-actions-open'&&event.source===$('actionsFrame').contentWindow)location.hash='module/eau/'+event.data.section;});
 window.addEventListener('storage',event=>{if(event.key===Association.KEY)renderAssociation(true);else if(event.key===A.KEY)renderAccount();else if(event.key?.startsWith(I.PREFIX))renderInsights();else if(event.key===M.PROFILE&&!window.MonHouseholdDraft?.dirty){render(true);window.MonHouseholdDraft?.snapshot();warmSummary();}});
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'){renderInsights();installationGate();}});
 render(true);connection();navigate();installationGate();
