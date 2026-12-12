@@ -1,0 +1,16 @@
+VÉRIFICATIONS
+23 contrôles ciblés passent dans Chromium automatisé, sans erreur JavaScript :
+- six cases de préparation absentes de Mon Ankira, présentes dans Eau ;
+- gestes d’économie visibles et montants conservés ;
+- position réelle de la mascotte dans Mes actions et sous le bilan carbone ;
+- ouverture et défilement effectifs du lien des économies vers le choix des gestes ;
+- accueil Eau commençant par la situation, sans Configurer mon foyer ;
+- déplacement de l’accompagnement vers le conseiller ;
+- un seul bouton de service dans Accompagnement humain, avec formulaire, sujets et onze questions proposés ;
+- absence du service d’optimisation dans Eau ;
+- détail carbone listant les gestes sélectionnés et actualisé après désélection ;
+- accès de modification aux gestes et lien profond du module ;
+- service d’optimisation dans Plan 72 h, export du bon motif et contrôle de l’abonnement.
+108 scripts externes et intégrés passent l’analyse syntaxique.
+Test du cache Mon Ankira V0.11.0 : rechargement hors connexion, modification d’un geste d’économie et ouverture d’Alimentation réussis.
+Les essais de cette révision sont réalisés en navigateur automatisé, sur affichage mobile simulé. Une vérification sur téléphone réel reste utile après déploiement. Aucun déploiement GitHub n’a été réalisé dans cette livraison.

@@ -1,18 +1,12 @@
-PLAN 72 H V4.3
-Le bandeau Foyer utilisé est masqué, ainsi que les éléments d’installation superflus. Le foyer commun et les données de matériel sont conservés. Le nettoyage du tableau de bord s’applique également lors de ses nouveaux rendus. Cette version ne crée pas de nouvelles actions d’économie pour Plan 72 h.
+PLAN 72 H V4.4 — CORRECTIONS DU 12 DÉCEMBRE 2026
+- Ajout de Faire optimiser mon équipement dans l’inventaire, au sein de Mieux utiliser mon équipement.
+- Le bouton réutilise le parcours de demande existant : aperçu des données, consentement et export volontaire. Le motif d’optimisation et l’inventaire sont inclus.
+- Le contrôle Saphir de l’abonnement est conservé.
+- Cette action prépare un dossier ; elle ne prétend pas envoyer automatiquement une demande au conseiller.
 
-MISE À JOUR DU 12 DÉCEMBRE 2026
-
-Installation : remplacez les fichiers dans le dépôt GitHub existant, sans changer l’adresse GitHub Pages. Déposez le contenu du ZIP à la racine du dépôt, pas le ZIP lui-même et pas un dossier supplémentaire. Conservez les fichiers de configuration spécifiques à votre hébergement si vous en avez ajouté (par exemple CNAME).
-
-Avant la mise à jour, exportez vos sauvegardes depuis les applications. Cette mise à jour conserve les clés existantes des stocks, du foyer et des actions ; ne videz pas les données du navigateur.
-
-Après publication GitHub Pages, fermez puis rouvrez l’application avec Internet. Mon Ankira signale la mise à jour prête : appliquez-la depuis son accueil, après avoir enregistré les saisies en cours. Les modules intégrés sont mis à jour avec Mon Ankira.
-
-Synchronisation : les modules intégrés à Mon Ankira utilisent ses propres fichiers modules/. Mettez donc également à jour le dépôt Mon Ankira, même si les applications autonomes ont déjà été mises à jour. Pour partager les actions entre applications autonomes et Mon Ankira, utilisez le même navigateur et exactement la même origine HTTPS (protocole, nom d’hôte et port). Les chemins de dépôts peuvent différer : par exemple https://ankiraresilience.github.io/mon-ankira/ et https://ankiraresilience.github.io/ankira-eau-v3/ partagent la même origine. ankira.fr et ankiraresilience.github.io, deux navigateurs ou deux téléphones ne partagent pas ce stockage. Aucun partage entre appareils n’est ajouté dans cette livraison.
-
-RÉFÉRENCES CONSULTÉES
-https://www.anses.fr/fr/article/date-limite-consommation-dlc-date-durabilite-minimale-ddm
-https://www.anses.fr/fr/article/eau-bouteille-eau-du-robinet-bonnes-pratiques-consommation
-https://developer.mozilla.org/en-US/docs/Web/API/MediaDevices/getUserMedia
-Ces sources fondent la distinction entre dates réelles, conditions de conservation et permission d’accès caméra. Elles ne fournissent pas une durée restante pour chaque produit scanné.
+INSTALLATION
+Avant la mise à jour, exportez vos sauvegardes. Remplacez les fichiers dans les dépôts GitHub existants, sans changer l’adresse de publication. Déposez le contenu décompressé à la racine du dépôt. Conservez votre éventuel fichier CNAME personnalisé.
+Mettez aussi à jour Mon Ankira : les modules qu’il affiche viennent de son dossier modules/, indépendamment des dépôts des applications autonomes.
+Dans Mon Ankira, attendez la proposition de mise à jour depuis l’accueil et appliquez-la après enregistrement de vos saisies. Fermez puis rouvrez la PWA avec Internet.
+Les clés existantes du foyer, des stocks, des actions et des gestes d’économie sont conservées. Ne videz pas les données du navigateur.
+La synchronisation locale exige le même navigateur et exactement la même origine HTTPS. Des chemins différents sur ankiraresilience.github.io partagent cette origine ; ankira.fr et ankiraresilience.github.io ne la partagent pas. La livraison n’ajoute pas de synchronisation entre téléphones.
