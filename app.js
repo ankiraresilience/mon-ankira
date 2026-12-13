@@ -170,3 +170,5 @@ function monOfferUpdate(){const ready=!!swReg?.waiting;$('monApplyUpdate').hidde
 $('monCheckUpdate').onclick=async()=>{if(!swReg)return toast('Le service hors connexion n’est pas encore prêt.');try{await swReg.update();setTimeout(monOfferUpdate,500)}catch{$('monUpdateStatus').textContent='Vérification impossible ; version actuelle conservée.'}};
 $('monApplyUpdate').onclick=()=>{if(swReg?.waiting&&confirm('Enregistrez vos brouillons avant de recharger. Appliquer la mise à jour sans effacer vos données ?')){monReload=true;swReg.waiting.postMessage({type:'ACTIVATE_UPDATE'})}};
 if('serviceWorker'in navigator)navigator.serviceWorker.getRegistration().then(r=>{if(!r)return;swReg=r;monOfferUpdate();r.addEventListener('updatefound',()=>{r.installing?.addEventListener('statechange',()=>setTimeout(monOfferUpdate,50))})});
+
+window.addEventListener('message',e=>{if(e.origin===location.origin&&e.source===document.getElementById('moduleFrame').contentWindow&&e.data?.type==='ankira-module-open'&&['eau','alimentation','plan72h'].includes(e.data.module))location.hash='module/'+e.data.module+'/'+encodeURIComponent(e.data.section||'home')});
