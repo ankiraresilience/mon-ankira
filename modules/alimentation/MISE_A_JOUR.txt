@@ -1,26 +1,22 @@
 MISE À JOUR — 13 décembre 2026
-Alimentation 3.9 ; Mon Ankira 0.14.0.
-Mon Ankira contient Alimentation 3.9, Eau 3.23 et Plan72h 4.6.
+Versions : Eau 3.24.0 ; Alimentation 3.10 ; Plan72h 4.7 ; Mon Ankira 0.15.0.
 
-1. Décompressez l'archive de l'application concernée.
-2. Remplacez TOUT le contenu à la racine du dépôt GitHub existant, sous-dossiers compris. index.html reste directement à la racine : ne déposez pas le dossier englobant ni le fichier ZIP lui-même.
-3. Pour Mon Ankira, remplacez aussi le dossier modules complet. L'application Alimentation autonome se met à jour séparément avec son archive.
-4. Attendez la fin du déploiement GitHub Pages. Ouvrez ensuite la PWA en ligne pour installer la mise à jour ; fermez puis rouvrez l'application. Versions et caches PWA actualisés. Ne videz pas les données du site : elles contiennent votre stock et vos réglages.
-5. Vérifiez l'objectif de jours, les quantités d'eau et une demande réelle au conseiller avec un compte client autorisé.
+1. Décompressez l'archive de chaque application à mettre à jour.
+2. Dans le dépôt GitHub existant correspondant, remplacez TOUT le contenu extrait, avec les sous-dossiers. index.html reste à la racine du dépôt. Ne déposez ni le ZIP ni un dossier supplémentaire englobant les fichiers.
+3. Pour Mon Ankira, remplacez également le dossier modules complet : il contient les trois versions intégrées. Les dépôts autonomes Eau, Alimentation et Plan72h doivent recevoir leur archive respective.
+4. Attendez la fin du déploiement GitHub Pages. Ouvrez ensuite la PWA en ligne pour installer la mise à jour, fermez puis rouvrez l'application. Les versions et caches PWA ont été actualisés.
+5. Ne videz pas les données du site : les stocks, historiques et préférences sont conservés dans le navigateur. Les modifications de quantités non validées restent des brouillons temporaires ; validez ou annulez avant de quitter.
 
-SUPABASE
-Cette évolution Alimentation utilise le contrat existant alimentation / stock_analysis dans ankira-accompagnement V28/V29. Aucun nouveau script SQL ni nouvelle fonction n'est nécessaire pour Alimentation si ce circuit fonctionne déjà.
-L'identité est vérifiée par code e-mail ; le compte doit déjà être autorisé dans Supabase. L'envoi n'est confirmé à l'écran qu'après confirmation du serveur. Aucun compte de production n'a été utilisé pour les tests de cette livraison.
-Le fichier CONFIG_SUPABASE.sql déjà fourni avec Mon Ankira concerne la précédente évolution Eau / water_advice. S'il a déjà été exécuté, inutile de le rejouer pour cette évolution Alimentation.
+Aucun nouveau script SQL ni nouveau service serveur à déployer pour cette livraison. Les configurations des circuits conseiller précédents sont conservées. CONFIG_SUPABASE.sql déjà fourni avec Eau/Mon Ankira concerne uniquement la précédente autorisation water_advice ; inutile de le rejouer s'il a déjà été exécuté.
+Le foyer commun, les réserves et les actions partagées utilisent la même origine HTTPS et le même navigateur. Un autre domaine ou un autre appareil possède un stockage distinct.
 
-DONNÉES PARTAGÉES
-Eau et Alimentation doivent être accessibles depuis la même origine HTTPS et le même navigateur pour partager l'inventaire d'eau. Les modules intégrés à Mon Ankira garantissent cette origine commune. Un domaine différent ou un autre appareil ne partage pas automatiquement ces données locales.
-Les litres repris sont uniquement ceux des réserves déclarées Eau potable dans Eau. Les bouteilles présentes dans Alimentation ne sont pas ajoutées une seconde fois. Une source absente ou incomplète apparaît « À renseigner », sans être présentée comme un zéro vérifié. Les anciennes saisies d'eau restent archivées dans les données.
-
-CHANGEMENTS
-- Objectif de réserve de 1 à 365 jours dans la vue d'ensemble, sous le nombre de références : choix rapides et durée personnalisée. Objectif déjà enregistré repris, sinon « Objectif à définir ».
-- Composition en pourcentage des calories connues par famille, dans la vue d'ensemble avant la prochaine mission et dans Faire le point. Poissons et légumineuses séparés ; eau et alimentation animale hors de cette répartition.
-- Conseils et compléments fondés sur le foyer, la durée et les données utilisables. Quantités sèches et nettes consommables/égouttées séparées ; aucune conversion de cuisson ou égouttage inventée. Les fiches permettent de préciser la famille, la base du poids et un poids net égoutté différent du poids saisi.
-- Compléments génériques en kg de votre choix : aperçu, cases de sélection et quantités modifiables. Répéter l'ajout ne duplique pas une même famille et une même base. Les quantités déjà approuvées sont conservées tant que l'utilisateur ne les met pas explicitement à jour. Elles n'augmentent jamais le stock.
-- Les besoins libres et les objectifs existants par produit sont conservés séparément : leur format libre ne permet pas une déduction automatique fiable de tous les recouvrements. Un message invite à les vérifier avant achat. Les anciennes propositions automatiques de l'étude sont archivées et consultables dans la liste de courses.
-- Un seul bouton Contacter mon conseiller dans la rubrique d'étude. Huit sujets sélectionnables, texte prérempli modifiable, authentification, envoi privé au circuit existant. Plus d'ouverture de messagerie ni de téléchargement technique dans ce parcours.
+MODIFICATIONS
+- Eau, Alimentation, Plan72h : bouton Menu bleu, texte visible, zone de clic d'au moins 44 px, aide avec flèche à la première utilisation. Fermer l'aide ou ouvrir le menu mémorise sa disparition pour ce module sur ce navigateur.
+- À l'entrée de chaque module : une seule occurrence du texte « Le menu « L’essentiel », en haut à gauche, vous guide pour utiliser l’application simplement et efficacement. Une fois les bases maîtrisées, explorez les menus suivants pour aller plus loin, à votre rythme. »
+- Menus regroupés : L'essentiel (Tableau de bord, Mes réserves ou Mon inventaire, Mes actions), Mon autonomie au quotidien, Mon accompagnement, Paramètres & données. Outils spécifiques conservés. Accès rapides aux réserves/inventaire et aux actions depuis l'accueil.
+- Mes actions réutilise les widgets ou liens vers les données natives : six actions Eau, gestes d'économies, missions alimentaires et leurs historiques/reports, étapes de préparation et tests Plan72h. Aucun nouveau résultat réalisé n'est inventé ; les outils canoniques assurent les validations.
+- Eau : champ Budget d'amélioration supprimé. Anciennes valeurs conservées dans les données ; factures, tarifs et calculs d'économies conservés.
+- Alimentation : + et − directement sous l'en-tête du lot ; quantité préparée sans enregistrement ; Valider et Annuler. Confirmation uniquement après vérification de l'écriture. Quantités décimales conservées, minimum zéro, lots à zéro conservés.
+- Les validations rapides sont sérialisées entre onglets par Web Locks, avec repli IndexedDB. Un lot modifié depuis la préparation déclenche une demande de révision ; les modifications des autres lots sont reprises depuis le dernier enregistrement.
+- Navigation interne avec des brouillons : Valider et continuer, Abandonner et continuer ou Rester dans l'inventaire. La fiche détaillée est préparée après cette décision pour éviter de réintroduire l'ancienne quantité. Une correction rapide ne crée pas de repas consommé, perte ou économie.
+- Mon Ankira : accueil et fonctionnalités propres conservés ; modules intégrés, numéro de version et cache mis à jour.
