@@ -1,6 +1,6 @@
 /* ANKIRA_FOOD_PWA_V3_5 — assets only; inventory stays in local storage. */
-const CACHE='ankira-food-shell-v3.8-20261212';
-const FILES=['./ankira-notifications.js','./dashboard-overview.js','./ui-cleanup.js','./scan-phone.svg','./ankira-household.js','./ankira-household.css','./saphir.css?v=3.8','./saphir.js?v=3.8','./food-impact.js?v=3.8','./food-impact-ui.js?v=3.8','./index.html','./pwa.js?v=3.8','./scan-dates.js?v=3.8','./scan-flow.js?v=3.8','./ankira-food.webmanifest?v=3.8','./icon-192.png','./icon-512.png'];
+const CACHE='ankira-food-shell-v3.9-20261213';
+const FILES=['./bill-private-config.js','./advisor-service.js','./reserve-model.js','./reserve-ui.js','./ankira-notifications.js','./dashboard-overview.js','./ui-cleanup.js','./scan-phone.svg','./ankira-household.js','./ankira-household.css','./saphir.css?v=3.9','./saphir.js?v=3.9','./food-impact.js?v=3.9','./food-impact-ui.js?v=3.9','./index.html','./pwa.js?v=3.9','./scan-dates.js?v=3.9','./scan-flow.js?v=3.9','./ankira-food.webmanifest?v=3.9','./icon-192.png','./icon-512.png'];
 self.addEventListener('install',event=>event.waitUntil(caches.open(CACHE).then(cache=>cache.addAll(FILES))));
 self.addEventListener('message',event=>{if(event.data?.type==='SKIP_WAITING')self.skipWaiting();});
 self.addEventListener('activate',event=>event.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(key=>key.startsWith('ankira-food-shell-')&&key!==CACHE).map(key=>caches.delete(key)))).then(()=>self.clients.claim())));
