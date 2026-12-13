@@ -1,0 +1,1 @@
+Correctif 0.15.1 : 8 contrôles automatisés de navigation et inscription réussis. Analyse syntaxique des scripts modifiés réussie. Cas simulés : service déjà actif, première activation, installation échouée. Pas de test sur téléphone physique ni de notification réellement envoyée. VERIFICATIONS.txt décrit les tests historiques de la 0.15.0.

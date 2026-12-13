@@ -1,0 +1,11 @@
+MON ANKIRA 0.15.1 — Notifications
+
+Correction du lien de réglages et de l’inscription au service de notifications de la PWA commune.
+
+Déploiement : remplacez les fichiers du dépôt Mon Ankira avec le contenu de cette archive, sous-dossiers compris. Attendez la fin du déploiement. Dans la PWA, utilisez Vérifier la mise à jour, puis Appliquer et recharger.
+
+Sur le téléphone : ouvrez la cloche, puis Activer ou actualiser mes notifications. Renseignez 59310, puis appuyez sur Activer mes notifications ou Actualiser mon inscription. Acceptez si le navigateur demande une autorisation. Si elle est déjà accordée, aucune nouvelle fenêtre n’est nécessaire. Attendez le message Notifications activées pour 59310. Votre inscription est confirmée.
+
+Refaites ensuite le comptage 59310 dans l’admin, puis un envoi de test.
+
+Aucun changement Supabase requis pour ce correctif. Ce correctif restaure le parcours d’inscription ; il ne permet pas de retrouver la cause du premier échec. Aucun push réel envoyé pendant la vérification.

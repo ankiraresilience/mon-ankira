@@ -1,5 +1,5 @@
 MISE À JOUR — 13 décembre 2026
-Versions : Eau 3.24.0 ; Alimentation 3.10 ; Plan72h 4.7 ; Mon Ankira 0.15.0.
+Versions : Eau 3.24.0 ; Alimentation 3.10 ; Plan72h 4.7 ; Mon Ankira 0.15.1.
 
 1. Décompressez l'archive de chaque application à mettre à jour.
 2. Dans le dépôt GitHub existant correspondant, remplacez TOUT le contenu extrait, avec les sous-dossiers. index.html reste à la racine du dépôt. Ne déposez ni le ZIP ni un dossier supplémentaire englobant les fichiers.
