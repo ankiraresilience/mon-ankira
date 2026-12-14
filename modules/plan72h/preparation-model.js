@@ -18,17 +18,17 @@ const rules=[
  {id:'documents',group:'Organisation',title:'Retrouver les documents essentiels',ids:['eq148','eq155','eq156'],match:/copies?.*documents|documents?.*essentiels|papiers.*identite/,help:'Rassembler les copies utiles, ordonnances et repères du foyer dans une protection adaptée.'},
  {id:'keys',group:'Organisation',title:'Retrouver les doubles de clés utiles',ids:['eq149','eq150'],match:/double.*cles?|cles?.*secours/,help:'Prévoir les accès utiles au foyer et au transport, selon votre situation.'},
  {id:'cash',group:'Organisation',title:'Prévoir une réserve d’argent liquide adaptée',ids:['eq151'],match:/argent liquide|especes.*secours/,help:'La présence est déclarative : adaptez le montant à vos moyens et à vos besoins, sans transmettre d’information sensible.'},
- {id:'opener',group:'Alimentation',title:'Ouvrir les conserves sans électricité',ids:['eq026'],match:/ouvre.?boite.*manuel|ouvre.?boite$/,help:'Utile si vos repas dépendent de conserves qui nécessitent un ouvre-boîte.'}
+ {id:'opener',group:'Alimentation',title:'Disposer d’outils de base',ids:['eq026','eq129'],match:/ouvre.?boite|outil multifonction|couteau multifonction/,help:'Ouvre-boîte ou outil multifonction selon vos usages. Vérifiez aussi que vous pouvez ouvrir les aliments choisis.'}
 ];
 function matches(e,r){return r.ids.includes(e.id)||e.id?.startsWith('custom-')&&r.match.test(norm(e.name))}
-function usableRows(input,mode){return input.items.filter(e=>e.record?.owned&&number(e.record.qty)>0).map(e=>{const stock=number(e.record.qty)||0,assigned=e.record.allocations72&&typeof e.record.allocations72==='object'?Object.values(e.record.allocations72).reduce((n,v)=>n+(number(v)||0),0):e.record.bag?number(e.record.bagQty)||0:0;return {...e,stock,assigned,count:mode==='evacuation'?Math.min(stock,assigned):stock}})}
+function usableRows(input,mode){return input.items.filter(e=>e.record?.owned&&number(e.record.qty)>0).map(e=>{const stock=number(e.record.qty)||0,assigned=e.record.allocations72&&typeof e.record.allocations72==='object'?Object.entries(e.record.allocations72).filter(([name])=>input.bags.some(b=>b.name===name)).reduce((n,[,v])=>n+(number(v)||0),0):e.record.bag&&input.bags.some(b=>b.name===e.record.bag)?number(e.record.bagQty)||0:0;return {...e,stock,assigned,count:mode==='evacuation'?Math.min(stock,assigned):stock}})}
 function signature(rows){return JSON.stringify(rows.map(e=>[e.id,e.count,e.record.allocations72||e.record.bag||'',e.record.specs||'']).sort((a,b)=>a[0].localeCompare(b[0])))}
 function water(input,mode){const w=input.water,p=input.profile,people=p?Number(p.adults||0)+Number(p.teens||0)+Number(p.children||0):null;
  const human=number(p?.humanLiters)??number(w?.humanLiters),dog=number(p?.dogLiters)??number(w?.dogLiters),cat=number(p?.catLiters)??number(w?.catLiters),other=number(p?.other)??number(w?.other);
- const unknownOther=!!(p?.poultry||p?.otherAnimals)&&!(other>0);const daily=!unknownOther&&people&&human>0&&(!p.dogs||dog>0)&&(!p.cats||cat>0)&&other!==null?people*human+(p.dogs||0)*(dog||0)+(p.cats||0)*(cat||0)+other:null;
+ const unknownOther=!!(p?.poultry||p?.otherAnimals)&&!(other>0);const daily=!unknownOther&&people&&human>0&&(!p.dogs||dog>0)&&(!p.cats||cat>0)&&other!==null?people*Math.max(2,human)+(p.dogs||0)*(dog||0)+(p.cats||0)*(cat||0)+other:null;
  if(!w||!Array.isArray(w.stocks))return {known:false,volume:null,target:daily===null?null:daily*3,daily};
  const stocks=w.stocks.filter(x=>x.type==='Eau potable'),known=stocks.every(x=>number(x.volume)!==null),total=stocks.reduce((n,x)=>n+(number(x.volume)||0),0),allocated=input.bags.reduce((n,b)=>n+(number(b.water)||0),0);
- return {known,volume:mode==='evacuation'?Math.min(total,allocated):total,total,allocated,overAllocated:allocated>total,target:daily===null?null:daily*3,daily,people};
+ return {officialHumanTarget:people?people*6:null,known,volume:mode==='evacuation'?Math.min(total,allocated):total,total,allocated,overAllocated:allocated>total,target:daily===null?null:daily*3,daily,people};
 }
 function food(input){const f=input.food,p=input.profile,people=p?Number(p.adults||0)+Number(p.teens||0)+Number(p.children||0):null;
  if(!f||!Array.isArray(f.items)||!people||f.profile?.people!==people)return {known:false,days:null,reason:'Inventaire alimentaire ou composition du foyer à vérifier dans Alimentation.'};
@@ -73,6 +73,40 @@ function diagnostics(input,mode,result,w,f){
  for(const r of result){r.reason=r.issues.some(x=>x.kind==='unavailable')?'unavailable':r.issues.some(x=>x.kind==='inconsistent')?'inconsistent':r.issues.some(x=>x.kind==='missing')?'missing':r.issues.some(x=>x.kind==='shortfall')?'shortfall':r.issues.length?'confirmation':null;if(r.issues.length)r.detail=r.issues.map(x=>x.text).join(' ')}
 }
 
+
+const officialSource='https://www.georisques.gouv.fr/me-preparer-me-proteger/mon-kit-durgence-72h';
+const extraIds=new Set(['containers','phone','contacts','soap','paper','waste','specific-needs','food-packed']);
+const manualRules=[
+ {id:'medicines',group:'Santé et besoins personnels',title:'Prévoir les médicaments et traitements utiles',conditional:true,help:'Organisez les médicaments utiles et les traitements habituels pour trois jours avec votre pharmacien ou votre médecin. Aucun nom de traitement ni dosage n’est demandé.',confirmation:'Les médicaments utiles, traitements habituels et ordonnances nécessaires sont organisés pour trois jours.'},
+ {id:'glasses',group:'Santé et besoins personnels',title:'Prévoir les lunettes de vue de secours',conditional:true,help:'À examiner pour chaque personne qui porte des lunettes de vue.',confirmation:'Une paire de secours adaptée est accessible aux personnes concernées.'},
+ {id:'baby',group:'Santé et besoins personnels',title:'Prévoir les besoins du bébé',conditional:true,help:'Vérifiez les aliments adaptés, les quantités, leur préparation et le matériel nécessaire. Les calories du foyer ne suffisent pas à confirmer les besoins d’un bébé.',confirmation:'Les aliments adaptés et le matériel nécessaire au bébé sont organisés pour trois jours.'},
+ {id:'candles',group:'Éclairage',title:'Prévoir bougies et moyen d’allumage',help:'La liste gouvernementale cite bougies et briquet ou allumettes. Ankira privilégie l’éclairage LED : une flamme est inadaptée en cas de fuite de gaz ou de risque d’incendie.',alternative:true,confirmation:'Bougies et briquet ou allumettes sont disponibles et leur usage sûr a été examiné.'},
+ {id:'water-sealed',group:'Eau',title:'Protéger la réserve potable',help:'Le kit officiel mentionne des bouteilles ; le ministère de la Transition écologique précise un récipient scellé. Ankira admet aussi un stockage alimentaire propre, fermé et entretenu, à vérifier selon son usage.',alternative:true,confirmation:'La réserve potable est conditionnée en bouteilles ou récipients scellés.'},
+ {id:'documents-dry',group:'Organisation',title:'Protéger les documents de l’eau',help:'La présence de copies ne garantit pas leur protection. Vérifiez la pochette et l’accès aux documents utiles.',confirmation:'Les copies utiles sont dans une pochette étanche accessible.'},
+ {id:'house-keys',group:'Organisation',title:'Prévoir le double des clés du logement',confirmation:'Le double des clés utiles du logement est accessible.'},
+ {id:'vehicle-keys',group:'Organisation',title:'Prévoir le double des clés du véhicule',conditional:true,help:'À prévoir si un véhicule fait partie de votre organisation.',confirmation:'Le double des clés du véhicule prévu est accessible.'},
+ {id:'games',group:'Vie quotidienne',title:'Prévoir de quoi occuper le temps',help:'Un jeu de cartes, de quoi lire ou une activité adaptée aux enfants peut suffire.',confirmation:'Une activité utilisable sans secteur est prévue.'},
+ {id:'kit-access',group:'Entretien et accès',title:'Garder le kit facilement accessible',help:'Chaque personne concernée doit savoir où trouver le kit. Ankira conseille aussi un emplacement à l’abri de l’eau.',confirmation:'Le kit et son emplacement sont accessibles et connus du foyer.'},
+ {id:'annual-review',group:'Entretien et accès',title:'Vérifier le kit au moins une fois par an',date:true,help:'Vérifiez les dates des denrées et médicaments, les piles et le contenu. Saisissez la date réelle de cette vérification.'},
+ {id:'restock',group:'Entretien et accès',title:'Réapprovisionner le kit après utilisation',help:'Signalez une utilisation dès qu’elle entraîne un manque.',confirmation:'Le kit est complet : aucun réapprovisionnement après utilisation ne reste à faire.'}
+];
+function personalSignature(input,mode){const p=input.profile||{};return JSON.stringify([mode,p.adults,p.teens,p.children,p.dogs,p.cats,p.poultry,p.otherAnimals,mode==='evacuation'?input.bags.map(x=>x.name).sort():[]])}
+function officialRows(input,mode,result){
+ const checks=input.checks||{},signature=personalSignature(input,mode);
+ // The two explicit key checks replace the old single presence check in the official subtotal.
+ for(const r of result){r.tier=extraIds.has(r.id)?'ankira':'official';if(r.id==='keys')r.tier='ankira';if(r.id==='water'){r.help+=' Repère gouvernemental : 6 L par personne pour trois jours. L’objectif retenu ne descend jamais sous ce repère, puis ajoute les besoins des animaux ; il peut être supérieur selon vos besoins.';}}
+ for(const rule of manualRules){const key=mode+':official:'+rule.id,value=checks[key]||{},applicability=rule.conditional?(value.signature===signature&&['yes','no'].includes(value.concern)?value.concern:'unknown'):'yes',choice=rule.alternative?(['official','alternative'].includes(value.choice)?value.choice:'unknown'):null;
+ let status=applicability==='no'?'na':'unknown',detail=applicability==='no'?'Vous avez indiqué que ce besoin ne concerne pas votre foyer.':rule.confirmation||rule.help||'',valid=value.signature===signature;
+ if(applicability!=='no'&&(!rule.conditional||applicability==='yes')){
+  if(rule.date){const d=value.date,now=new Date(input.today+'T12:00:00Z'),then=new Date(d+'T12:00:00Z'),due=new Date(then);due.setUTCFullYear(due.getUTCFullYear()+1);status=valid&&/^\d{4}-\d{2}-\d{2}$/.test(d||'')&&Number.isFinite(+then)&&then<=now&&now<=due?'covered':'unknown';detail=status==='covered'?'Dernière vérification déclarée : '+d+'.':'Renseignez une vérification réelle datant de moins d’un an ; une date future ne valide pas ce repère.';
+  }else if(valid&&value.confirmed===true){status=rule.alternative&&choice==='alternative'?'adapted':!rule.alternative||choice==='official'?'covered':'unknown'}
+ }
+ const documentsMissing=rule.id==='documents-dry'&&result.find(x=>x.id==='documents')?.status!=='covered';if(documentsMissing){status='unknown';detail='Renseignez d’abord les copies utiles dans votre inventaire, puis confirmez leur protection étanche.'}
+ result.push({id:rule.id,group:rule.group,title:rule.title,status,detail,help:rule.help||'',tier:'official',action:'officialReview',reviewKey:key,conditional:!!rule.conditional,alternative:!!rule.alternative,applicability,choice,date:rule.date?value.date||'':null,confirmed:valid&&value.confirmed===true,signature,confirmation:rule.confirmation,issues:documentsMissing?[{kind:'missing',text:detail,label:'Renseigner mes documents essentiels',target:{module:'plan72h',kind:'equipment',itemId:'eq148',field:'qty'}}]:[]});
+ }
+}
+function tally(rows){const counts={covered:0,partial:0,missing:0,unknown:0,na:0,adapted:0};rows.forEach(r=>counts[r.status]++);const total=rows.length-counts.na;return {...counts,total,percent:total?Math.round(counts.covered/total*100):0}}
+
 function analyze(input,mode='home'){
  const p=input.profile,people=p?Number(p.adults||0)+Number(p.teens||0)+Number(p.children||0):null,rows=usableRows(input,mode),w=water(input,mode),f=food(input),checks=input.checks||{},result=[];
  const item=(id,group,title,status,detail,action,extra={})=>({id,group,title,status,detail,action,...extra});
@@ -88,9 +122,10 @@ function analyze(input,mode='home'){
  const pets=(input.food?.pets||[]).filter(x=>Number(x.count)>0);for(const species of ['dog','cat','poultry','other']){const count=Number(p?.[{dog:'dogs',cat:'cats',poultry:'poultry',other:'otherAnimals'}[species]]||0);if(!count)continue;const pet=pets.find(x=>x.id===species),daily=number(pet?.grams);const stock=(input.food?.items||[]).filter(i=>i.category==='pet'&&i.petSpecies===species&&i.unit==='g'&&(!i.date||i.dateType!=='DLC'||i.date>=input.today)).reduce((n,i)=>n+(number(i.weight)||0)*(number(i.qty)||0),0);const target=daily?daily*count*3:null;result.push(item('pets-'+species,'Animaux','Alimentation des '+({dog:'chiens',cat:'chats',poultry:'poules',other:'autres animaux'}[species]),!target?'unknown':stock>=target?'covered':stock?'partial':'missing',target?stock+' g renseignés / '+target+' g selon la ration enregistrée.':'Ration ou stocks à préciser dans Alimentation.','food',{help:mode==='evacuation'?'Confirmer aussi le transport et les rations réellement emportées.':'Utiliser l’alimentation habituelle et les besoins renseignés.'}))}
  if(String(input.specificNeeds||'').trim()){const key=mode+':specific-needs',sig=JSON.stringify([input.specificNeeds,people]);result.push(item('specific-needs','Besoins particuliers','Organiser les besoins particuliers du foyer',checks[key]===sig?'covered':'unknown','Vérifier les traitements habituels, prescriptions et besoins personnels avec les interlocuteurs compétents.','confirm',{confirmKey:key,signature:sig,canConfirm:true,help:'Aucun traitement ni dosage n’est recommandé automatiquement.'}))}
  diagnostics(input,mode,result,w,f);
- const counts={covered:0,partial:0,missing:0,unknown:0};result.forEach(r=>counts[r.status]++);
- const priorities=result.filter(r=>r.status!=='covered').sort((a,b)=>(['water','food'].includes(a.id)?-1:0)-(['water','food'].includes(b.id)?-1:0)).slice(0,3);
- return {mode,people,rows:result,counts,priorities,water:w,food:f,percent:result.length?Math.round(counts.covered/result.length*100):0};
+ officialRows(input,mode,result);
+ const counts=tally(result),official=tally(result.filter(r=>r.tier==='official')),ankira=tally(result.filter(r=>r.tier==='ankira'));
+ const priorities=result.filter(r=>!['covered','na','adapted'].includes(r.status)).sort((a,b)=>((['water','food'].includes(a.id)?0:a.tier==='official'?1:2)-(['water','food'].includes(b.id)?0:b.tier==='official'?1:2))).slice(0,3);
+ return {mode,people,rows:result,counts,official,ankira,priorities,water:w,food:f,percent:counts.percent,officialSource};
 }
-const api={rules,matches,analyze,water,food,foodSignature,number};if(typeof module!=='undefined'&&module.exports)module.exports=api;else root.AnkiraPreparationModel=api;
+const api={rules,manualRules,personalSignature,tally,matches,analyze,water,food,foodSignature,number};if(typeof module!=='undefined'&&module.exports)module.exports=api;else root.AnkiraPreparationModel=api;
 })(typeof window==='undefined'?globalThis:window);
