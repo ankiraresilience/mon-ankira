@@ -1,1 +1,24 @@
-{"id": "./ankira-plan-72h", "name": "Ankira — Plan 72 heures", "short_name": "Ankira 72h", "lang": "fr", "description": "Mon inventaire, ses usages, mes essais, mes sacs et mes repères.", "start_url": "./index.html?source=pwa", "scope": "./", "display": "standalone", "background_color": "#f2f6f6", "theme_color": "#092333", "icons": [{"src": "./icon-192.png", "sizes": "192x192", "type": "image/png"}, {"src": "./icon-512.png", "sizes": "512x512", "type": "image/png"}]}
+{
+  "id": "./ankira-plan-72h",
+  "name": "Ankira — Plan 72 heures",
+  "short_name": "Ankira 72h",
+  "lang": "fr",
+  "description": "Ma checklist pour 72 heures, mes réserves, mes sacs et les risques autour de chez moi.",
+  "start_url": "./index.html?source=pwa",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#f2f6f6",
+  "theme_color": "#092333",
+  "icons": [
+    {
+      "src": "./icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "./icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
+}
