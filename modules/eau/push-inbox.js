@@ -23,15 +23,8 @@ let busy=false;
 function buttons(on){busy=on;const active=!!localStorage.getItem('ankira-push-token');$('pushActivate').disabled=on;$('pushOff').disabled=on;$('pushOff').hidden=!active;$('pushActivate').textContent=on?'Patientez…':active?'Actualiser mon inscription':'Activer mes notifications'}
 async function registration(){
  if(!window.isSecureContext||!('serviceWorker' in navigator)||!('PushManager' in window)||!('Notification' in window))throw Error('Notifications indisponibles dans ce navigateur. Ouvrez ANKIRA depuis Chrome en HTTPS.');
- const reg=await timeout(navigator.serviceWorker.register('../../sw.js',{scope:'../../'}),10000,'Impossible de préparer le mode hors ligne. Vérifiez votre connexion.');
- // Subscribe to the common PWA worker, including when a previous module worker exists.
- if(!reg.active)await timeout(new Promise((resolve,reject)=>{
-  const worker=reg.installing||reg.waiting;
-  if(!worker){reject(Error('Le service de notifications ne démarre pas.'));return}
-  const check=()=>{if(worker.state==='activated')resolve();else if(worker.state==='redundant')reject(Error('Le service de notifications n’a pas pu être installé.'));};
-  worker.addEventListener('statechange',check);check();
- }),12000,'Le mode hors ligne ne démarre pas. Fermez puis rouvrez ANKIRA et réessayez.');
- return reg;
+ await timeout(navigator.serviceWorker.register('./sw.js'),10000,'Impossible de préparer le mode hors ligne. Vérifiez votre connexion.');
+ return await timeout(navigator.serviceWorker.ready,12000,'Le mode hors ligne ne démarre pas. Fermez puis rouvrez ANKIRA et réessayez.');
 }
 function help(show){$('pushHelp').hidden=!show}
 async function activate(){
