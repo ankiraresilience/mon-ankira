@@ -9,13 +9,14 @@ const read=(key,fallback=null)=>{const s=localStorage.getItem(key);return s===nu
 function identity(){let x=read(LEASE);if(!x){x={id:crypto.randomUUID(),secret:[...crypto.getRandomValues(new Uint8Array(32))].map(x=>x.toString(16).padStart(2,'0')).join('')};localStorage.setItem(LEASE,JSON.stringify(x));}if(!/^[a-f0-9-]{36}$/i.test(x.id)||! /^[a-f0-9]{64}$/.test(x.secret))throw Error('Identifiant de dossier illisible.');return x;}
 const settings=()=>read(KEY,{enabled:false});
 function put(x){localStorage.setItem(KEY,JSON.stringify(x));window.dispatchEvent(new Event('ankira-data-sharing-changed'));}
+function ready(){try{const s=settings();if(!s.enabled||s.pendingActivation||s.pendingDelete||s.sync_confirmed===false)return false;if(s.sync_confirmed===true)return true;const ack=read(ACK,{}),required=['mon-ankira'];for(const name of ['eau','alimentation','plan72h'])if(C.keys[name].some(key=>localStorage.getItem(key)!==null))required.push(name);return required.every(name=>typeof ack[name]?.received_at==='string')}catch{return false}}
 const card=document.createElement('section');card.className='card box';card.id='ankiraDataSharing';card.style.cssText='padding:20px;margin-top:20px;border:1px solid #bdd6cd;border-radius:12px;background:white;color:#123d40';
 card.innerHTML='<h2>Mon dossier partagé avec Ankira</h2><p>Transmettez vos données enregistrées dans Mon Ankira, Eau, Alimentation et Plan 72 h pour permettre leur consultation par votre conseiller.</p><p><strong>Le dossier complet comprend aussi vos notes personnelles, les emplacements et coordonnées GPS enregistrés, les contacts, vos historiques et vos messages reçus.</strong> Les documents envoyés au conseiller restent dans leur espace sécurisé. Les mots de passe et les identifiants techniques secrets sont exclus.</p><label style="display:block;margin:12px 0"><input type="checkbox" data-data-consent> J’accepte de partager ce dossier complet avec Ankira.</label><div style="display:flex;flex-wrap:wrap;gap:8px"><button type="button" class="btn" data-data-enable>Activer le partage de mon dossier</button><button type="button" class="btn secondary" data-data-sync>Synchroniser maintenant</button><button type="button" class="btn secondary" data-data-pause>Suspendre le partage</button><button type="button" class="btn secondary" data-data-delete>Supprimer mon dossier partagé</button></div><p data-data-summary role="status"></p><p data-data-status role="status" aria-live="polite"></p><p data-data-id style="font-size:12px;overflow-wrap:anywhere"></p><p style="font-size:12px">Le partage concerne ce navigateur et cette adresse de site. Seules les saisies enregistrées sont transmises. Sans connexion, elles restent sur l’appareil jusqu’à la prochaine synchronisation. Suspendre ne supprime pas les données déjà reçues.</p>';
 const el=s=>card.querySelector('[data-data-'+s+']'),say=s=>el('status').textContent=s;
 const host=document.getElementById(application==='mon-ankira'?'foyer':application==='alimentation'?'profile':'settings');
 (host||document.querySelector('main')||document.body).append(card);
 if(host)new MutationObserver(()=>{if(!host.contains(card))host.append(card);}).observe(host,{childList:true});
-function ui(){try{const s=settings(),active=s.enabled===true&&!s.pendingActivation&&!s.pendingDelete;el('consent').checked=s.enabled===true;el('consent').disabled=active;el('enable').hidden=active;el('enable').textContent=s.pendingActivation?'Réessayer l’activation':s.accepted_at?'Réactiver le partage':'Activer le partage de mon dossier';el('summary').textContent=active?'✓ Partage du dossier actif. Vos saisies enregistrées sont synchronisées automatiquement.':s.pendingActivation?'Activation du partage en attente de confirmation.':s.pendingDelete?'Suppression du dossier partagé en attente.':'Partage du dossier désactivé.';el('pause').hidden=!s.enabled;const id=read(LEASE);el('id').textContent=id?'Référence de cet appareil : '+id.id:'';el('sync').disabled=!s.enabled;if(!s.enabled)say(s.pendingDelete?'Suppression en attente de confirmation du serveur.':'Partage complet désactivé.');}catch{say('Lecture du partage impossible. Aucune transmission effectuée.');}}
+function ui(){try{const s=settings(),active=s.enabled===true&&!s.pendingActivation&&!s.pendingDelete;el('consent').checked=s.enabled===true;el('consent').disabled=active;el('enable').hidden=active;el('enable').textContent=s.pendingActivation?'Réessayer l’activation':s.accepted_at?'Réactiver le partage':'Activer le partage de mon dossier';el('summary').textContent=active?(ready()?'✓ Partage du dossier actif. Vos saisies enregistrées sont synchronisées automatiquement.':'Partage autorisé ; première synchronisation complète en attente de confirmation.'):s.pendingActivation?'Activation du partage en attente de confirmation.':s.pendingDelete?'Suppression du dossier partagé en attente.':'Partage du dossier désactivé.';el('pause').hidden=!s.enabled;const id=read(LEASE);el('id').textContent=id?'Référence de cet appareil : '+id.id:'';el('sync').disabled=!s.enabled;if(!s.enabled)say(s.pendingDelete?'Suppression en attente de confirmation du serveur.':'Partage complet désactivé.');}catch{say('Lecture du partage impossible. Aucune transmission effectuée.');}}
 async function hash(p){return [...new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(C.canonical(p))))].map(n=>n.toString(16).padStart(2,'0')).join('');}
 async function messages(){
  if(!('indexedDB'in window))throw Error('Lecture des messages indisponible.');
@@ -44,7 +45,7 @@ async function collect(){
    records[key]=value;if(value!==null&&(key!=='messages'||value.length))present=true;
   }
   if(!present&&name!==application&&!Object.hasOwn(read(ACK,{}),name))continue;
-  const versions={'mon-ankira':'0.19.0',eau:'3.26.0',alimentation:'3.12',plan72h:'4.10',messages:'1'};
+  const versions={'mon-ankira':'0.20.0',eau:'3.27.0',alimentation:'3.13',plan72h:'4.11',messages:'1'};
   const source={origin:location.origin,app_version:name===application?(script.dataset.version||versions[name]||'1'):(versions[name]||'1')};
   const original={schema:1,application:name,records,source,profile:{...profile,...(name==='eau'?{current_water:waterSummary(records.ankira_eau_v2)}:{})}};
   const p=C.clean(original);p.redactedTechnicalFields=C.canonical(original)!==C.canonical(p);
@@ -73,14 +74,15 @@ async function run(force=false){
    if(j.confirmed!==true||j.checksum!==checksum||j.application!==p.application)throw Error('Le serveur n’a pas confirmé le dossier '+p.application+'.');
    ack[p.application]={checksum,received_at:j.received_at};localStorage.setItem(ACK,JSON.stringify(ack));sent++;
   }
+  if(settings().sync_confirmed!==true)put({...settings(),sync_confirmed:true});
   const at=Object.values(ack).map(x=>x.received_at).filter(Boolean).sort().at(-1);
   say(total+' ensemble(s) de données confirmés par Ankira'+(at?' · '+new Date(at).toLocaleString('fr-FR'):'')+'.'+(sent?' Dossier actualisé.':''));
  }catch(e){if(epoch===generation)say('Dossier en attente : '+(e.name==='AbortError'?'délai serveur dépassé':e.message)+' Les données locales sont conservées.');}
- finally{running=false;ui();}
+ finally{running=false;ui();window.dispatchEvent(new Event('ankira-data-sharing-changed'));}
 }
 async function flush(force=false){try{if(parent!==window&&parent.location.origin===location.origin&&parent.AnkiraDataSync)return parent.AnkiraDataSync.flush(force)}catch{}if(navigator.locks?.request)return navigator.locks.request('ankira-complete-data-sync',{ifAvailable:true},lock=>lock?run(force):undefined);return run(force);}
 function schedule(ms=1400){clearTimeout(timer);timer=setTimeout(()=>void flush(),ms);}
-el('enable').onclick=async()=>{if(!el('consent').checked){say('Cochez votre accord pour transmettre ce dossier complet.');return;}try{generation++;controller?.abort();identity();put({enabled:true,pendingActivation:true,pendingDelete:false,accepted_at:new Date().toISOString()});ui();schedule(100);}catch(e){say('Activation impossible : '+e.message);}};
+el('enable').onclick=async()=>{if(!el('consent').checked){say('Cochez votre accord pour transmettre ce dossier complet.');return;}try{generation++;controller?.abort();identity();put({enabled:true,pendingActivation:true,pendingDelete:false,sync_confirmed:false,accepted_at:new Date().toISOString()});ui();schedule(100);}catch(e){say('Activation impossible : '+e.message);}};
 el('sync').onclick=()=>void flush(true);
 el('pause').onclick=()=>{try{generation++;controller?.abort();const s=settings();s.enabled=false;s.pendingActivation=false;put(s);ui();}catch(e){say(e.message);}};
 el('delete').onclick=()=>{if(!confirm('Supprimer le dossier complet reçu par Ankira pour cet appareil ? Vos données locales et les demandes envoyées au conseiller sont conservées.'))return;try{generation++;controller?.abort();const s=settings();s.enabled=false;s.pendingActivation=false;s.pendingDelete=true;put(s);ui();schedule(100);}catch(e){say(e.message);}};
@@ -89,5 +91,5 @@ for(const name of ['online','focus','ankira-eau-saved','ankira-household-changed
 document.addEventListener('click',e=>{if(!card.contains(e.target))schedule();});document.addEventListener('change',()=>schedule());
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)schedule();});
 setInterval(()=>{if(!document.hidden)schedule(100);},30000);
-window.AnkiraDataSync={collect,flush,application};ui();schedule(3000);
+window.AnkiraDataSync={collect,flush,application,get ready(){return ready()}};ui();schedule(3000);
 })();
