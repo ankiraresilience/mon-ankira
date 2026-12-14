@@ -1,3 +1,10 @@
+# Mise à jour du 14 décembre 2026
+
+Consultez le guide LIRE_EN_PREMIER.md livré à la racine du pack. La nouvelle fonction Supabase ankira-device-advisor et sa migration SQL doivent être installées avant cette mise à jour des applications.
+
+LIVRAISON DOSSIERS COMPLETS — 13 décembre 2026
+Consultez LIRE_EN_PREMIER.md à la racine du pack global : une nouvelle fonction et un SQL Supabase doivent être déployés avant le partage complet. Les indications ci-dessous concernent la version précédente.
+
 MISE À JOUR — 13 décembre 2026
 Versions : Eau 3.24.0 ; Alimentation 3.10 ; Plan72h 4.7 ; Mon Ankira 0.15.0.
 
