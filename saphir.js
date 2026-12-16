@@ -7,7 +7,7 @@
  root.MonAnkiraSaphir={active,mail,MESSAGE};
  if(typeof module!=='undefined')module.exports=root.MonAnkiraSaphir;
  if(typeof document==='undefined')return;
- const topics={assessment:{title:'Demander un bilan personnalisé',body:'Bonjour,\n\nJe souhaite demander un bilan personnalisé de la préparation de mon foyer.\n\nMa demande :\n'},contact:{title:'Contacter mon conseiller',body:'Bonjour,\n\nJe souhaite échanger avec mon conseiller Ankira.\n\nMa demande :\n'}};
+ const topics={savings:{title:'Concrétiser mes économies avec mon conseiller',body:'Bonjour,\n\nJe souhaite être accompagné pour choisir et mettre en place des actions adaptées à mon foyer afin de concrétiser mon potentiel d’économies.\n\nMa demande :\n'},assessment:{title:'Demander un bilan personnalisé',body:'Bonjour,\n\nJe souhaite demander un bilan personnalisé de la préparation de mon foyer.\n\nMa demande :\n'},contact:{title:'Contacter mon conseiller',body:'Bonjour,\n\nJe souhaite échanger avec mon conseiller Ankira.\n\nMa demande :\n'}};
  let action='contact',returnFocus=null;
  const gate=document.getElementById('saphirDialog'),request=document.getElementById('saphirRequestDialog');
  function show(dialog){if(!dialog.open)dialog.showModal();}
