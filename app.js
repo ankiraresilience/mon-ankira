@@ -110,7 +110,7 @@ function navigate(){
  let route=location.hash.slice(1)||'accueil';if(route==='modules')route='accueil';const parts=route.split('/'),name=parts[0]==='module'?parts[1]:null,section=parts[2]||null;
  if(name&&!M.AVAILABLE.includes(name)){location.replace('#accueil');return;}
  if(name&&(!M.profile()||!AnkiraHousehold.approved())){location.replace('#accueil');requestModule(name);return;}
- const target=name?'moduleView':route==='notifications'?'notifications':route==='abonnement'||route==='desabonnement'?'accountRequest':route==='foyer'?'foyer':'accueil';if(target==='accountRequest')renderRequest(route==='desabonnement'?'cancel':'subscribe');for(const view of document.querySelectorAll('main>.view'))view.hidden=view.id!==target;
+ const target=name?'moduleView':route==='notifications'?'notifications':route==='abonnement'||route==='desabonnement'?'accountRequest':route==='foyer'?'foyer':route==='actions'?'actionsView':'accueil';if(target==='accountRequest')renderRequest(route==='desabonnement'?'cancel':'subscribe');for(const view of document.querySelectorAll('main>.view'))view.hidden=view.id!==target;
  for(const a of document.querySelectorAll('.bottom-nav a')){if(a.hash==='#'+(name?'accueil':target))a.setAttribute('aria-current','page');else a.removeAttribute('aria-current');}
  document.body.classList.toggle('module-open',!!name);
  if(name){$('actionsFrame').src='about:blank';$('moduleTitle').textContent=MODULES[name].title;$('moduleFrame').hidden=false;if(warmFrame){warmFrame.remove();warmFrame=null;}if(lastModule!==name){lastModule=name;loadModule($('moduleFrame'),name);$('moduleFrame').onload=()=>{if(section)$('moduleFrame').contentWindow.postMessage({type:'mon-ankira-open',section},location.origin==='null'?'*':location.origin);window.AnkiraRepereNavigation?.deliver($('moduleFrame'));};}else if(section){$('moduleFrame').contentWindow.postMessage({type:'mon-ankira-open',section},location.origin==='null'?'*':location.origin);window.AnkiraRepereNavigation?.deliver($('moduleFrame'));}}
@@ -130,7 +130,7 @@ $('householdForm').onsubmit=e=>{e.preventDefault();const p=householdFormValues()
  try{for(const [key,value] of edits)write(key,value);}catch(error){for(const [key,value] of old){if(value===null)localStorage.removeItem(key);else localStorage.setItem(key,value);}throw error;}
  for(const name of M.MODULES)localStorage.removeItem(I.PREFIX+name);$('profileStatus').textContent='Enregistré. Votre foyer est partagé avec vos applications.';render();warmSummary();toast('Votre foyer est mis à jour.');
  }catch{toast('Enregistrement impossible. Conservez une sauvegarde avant de fermer.');}};
-const allowedKeys=[Association.KEY,A.KEY,M.PROFILE,M.OFFER,...Object.values(M.KEYS),'ankira-food-products-v1'];
+const allowedKeys=['mon-ankira.priorities.v1',Association.KEY,A.KEY,M.PROFILE,M.OFFER,...Object.values(M.KEYS),'ankira-food-products-v1'];
 function download(name,data){const url=URL.createObjectURL(new Blob([JSON.stringify(data,null,2)],{type:'application/json'}));const a=document.createElement('a');a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);}
 function backup(){const records={};for(const k of allowedKeys){const v=localStorage.getItem(k);if(v!==null)records[k]=JSON.parse(v);}return {kind:'mon-ankira-backup',schema:1,createdAt:new Date().toISOString(),records};}
 $('backup').onclick=()=>{try{download('Mon_Ankira_Sauvegarde_'+new Date().toISOString().slice(0,10)+'.json',backup());}catch{toast('Sauvegarde impossible : stockage illisible.');}};

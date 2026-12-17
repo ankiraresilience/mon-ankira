@@ -37,11 +37,11 @@ function food(input,mode){const f=input.food,p=input.profile,people=p?Number(p.a
  for(const i of f.items){if(!(number(i.qty)>0)||i.category==='pet')continue;const name=norm(i.name),exclude=norm(prefs.exclude).split(/[,;\n]/).map(x=>x.trim()).filter(Boolean);if(exclude.some(x=>name.includes(x))||prefs.vegetarian&&/thon|sardine|maquereau|viande|jambon|poulet|boeuf|porc|poisson|saumon|rillettes/.test(name))continue;
  if(i.dateType==='DLC'&&i.date&&i.date<horizon)continue;
  if(i.dateType==='DLC'&&!i.date||allergies&&!i.allergyChecked||i.dateType==='DDM'&&i.date&&i.date<input.today||i.opened||!i.storageConfirmed||i.storage!=='ambient'||!['direct','side'].includes(i.usageOverride||i.usage)||number(i.weight)===null||number(i.kcal)===null||!['g','ml'].includes(i.unit)){uncertain++;continue}
- const packed=number(i.kit72Qty)||0,qty=mode==='evacuation'?(input.bags.some(b=>b.name===i.kit72Bag)?Math.min(Number(i.qty),packed):0):Number(i.qty);const kcal=qty*Number(i.weight)*Number(i.kcal)/100;energy+=kcal;accepted.push({id:i.id,name:i.name,qty,kcal});
+ const packed=number(i.kit72Qty)||0,qty=mode==='evacuation'?(Math.min(Number(i.qty),i.kit72Allocations?Object.entries(i.kit72Allocations).filter(([name])=>input.bags.some(b=>b.name===name)).reduce((n,[,q])=>n+Number(q||0),0):(input.bags.some(b=>b.name===i.kit72Bag)?packed:0))):Number(i.qty);const kcal=qty*Number(i.weight)*Number(i.kcal)/100;energy+=kcal;accepted.push({id:i.id,name:i.name,qty,kcal});
  }
  return {known:true,days:energy/(need*people),energy,daily:need*people,uncertain,accepted,complete:f.profile.complete===true};
 }
-function foodSignature(input){return JSON.stringify([input.today,input.profile?.adults,input.profile?.teens,input.profile?.children,input.food?.profile,input.food?.preferences,input.food?.resilience?.allergies,(input.food?.items||[]).map(i=>[i.id,i.qty,i.kit72Qty,i.kit72Bag,i.date,i.dateType,i.opened,i.usage,i.usageOverride,i.storage,i.storageConfirmed,i.allergyChecked,i.weight,i.unit,i.kcal]).sort((a,b)=>String(a[0]).localeCompare(String(b[0]))),input.bags.map(b=>b.name).sort()])}
+function foodSignature(input){return JSON.stringify([input.today,input.profile?.adults,input.profile?.teens,input.profile?.children,input.food?.profile,input.food?.preferences,input.food?.resilience?.allergies,(input.food?.items||[]).map(i=>[i.id,i.qty,i.kit72Qty,i.kit72Bag,i.kit72Allocations||null,i.date,i.dateType,i.opened,i.usage,i.usageOverride,i.storage,i.storageConfirmed,i.allergyChecked,i.weight,i.unit,i.kcal]).sort((a,b)=>String(a[0]).localeCompare(String(b[0]))),input.bags.map(b=>b.name).sort()])}
 
 function diagnostics(input,mode,result,w,f){
  const p=input.profile,people=p?Number(p.adults||0)+Number(p.teens||0)+Number(p.children||0):0;
