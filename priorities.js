@@ -32,7 +32,7 @@ function ready(){const card=el('myActions'),old=el('waterGestures');if(old){old.
  else if(d.priorityOpen){const p=state.server.priorities.find(p=>p.id===d.priorityOpen),o=lookup(p.code);if(o[2]==='mon-ankira')location.hash=o[3];else{sessionStorage.setItem('ankira.priority.module-context',JSON.stringify({module:o[2],bag:p.context?.bag||null}));location.hash='module/'+o[2]+'/'+o[3]}}
  }catch(e){notice=e.message;draw()}});
  window.addEventListener('message',e=>{if(e.origin!==location.origin||e.source!==el('moduleFrame').contentWindow)return;if(e.data?.type==='ankira-priority-open')receive(e.data.code,e.data.context)});
- document.addEventListener('click',e=>{const b=e.target.closest('[data-mon-premium]');if(!b)return;e.preventDefault();e.stopImmediatePropagation();receive(b.dataset.monPremium==='savings'?'savings':'start')},true);
+ // Premium contact buttons use the explicit request form; priority selection keeps its own controls.
  window.addEventListener('storage',e=>{if(e.key===KEY){notice='Le suivi a changé dans un autre onglet. Rechargez pour continuer.';blocked=true;draw()}});
  const params=new URLSearchParams(location.search),code=params.get('priority');if(code){receive(code,{bag:params.get('bag')||undefined});history.replaceState(null,'',location.pathname+'#actions')}
  draw();navigate();if(navigator.onLine&&!blocked)void refresh();}

@@ -1,23 +1,21 @@
-/* Consultant actions use Mon Ankira's account state. UI prototype only. */
-(function(root){
- 'use strict';
- const MESSAGE="Vous n'avez pas d'abonnement actif, cette fonctionnalité n'est disponible que pour nos abonnés, en attendant nous vous souhaitons tout de même de profiter de nos applications dont vous avez déjà l'usage.";
- function active(account){return account?.schema===1&&account.status==='active'&&Number.isFinite(Date.parse(account.renewalAt))&&Date.parse(account.renewalAt)>Date.now();}
- function mail(subject,body){return 'mailto:ankira.resilience@gmail.com?subject='+encodeURIComponent(subject)+'&body='+encodeURIComponent(body);}
- root.MonAnkiraSaphir={active,mail,MESSAGE};
- if(typeof module!=='undefined')module.exports=root.MonAnkiraSaphir;
- if(typeof document==='undefined')return;
- const topics={savings:{title:'Concrétiser mes économies avec mon conseiller',body:'Bonjour,\n\nJe souhaite être accompagné pour choisir et mettre en place des actions adaptées à mon foyer afin de concrétiser mon potentiel d’économies.\n\nMa demande :\n'},assessment:{title:'Demander un bilan personnalisé',body:'Bonjour,\n\nJe souhaite demander un bilan personnalisé de la préparation de mon foyer.\n\nMa demande :\n'},contact:{title:'Contacter mon conseiller',body:'Bonjour,\n\nJe souhaite échanger avec mon conseiller Ankira.\n\nMa demande :\n'}};
- let action='contact',returnFocus=null;
- const gate=document.getElementById('saphirDialog'),request=document.getElementById('saphirRequestDialog');
- function show(dialog){if(!dialog.open)dialog.showModal();}
- function refreshLink(){const topic=topics[action];document.getElementById('saphirRequestMail').href=mail(topic.title,topic.body+document.getElementById('saphirRequestText').value.trim()+'\n\nAdresse e-mail de mon compte : [à compléter]\n\nCordialement,');}
- function open(kind,button){action=Object.hasOwn(topics,kind)?kind:'contact';returnFocus=button;if(!active(root.MonAnkiraAccountDemo.read())){show(gate);return;}document.getElementById('saphirRequestTitle').textContent=topics[action].title;document.getElementById('saphirRequestText').value='';refreshLink();show(request);}
- for(const button of document.querySelectorAll('[data-mon-premium]'))button.addEventListener('click',()=>open(button.dataset.monPremium,button));
- document.getElementById('saphirClose').onclick=()=>gate.close();
- document.getElementById('saphirRequestClose').onclick=()=>request.close();
- document.getElementById('saphirSubscribe').addEventListener('click',()=>gate.close());
- document.getElementById('saphirRequestText').addEventListener('input',refreshLink);
- document.getElementById('saphirRequestMail').addEventListener('click',event=>{if(!active(root.MonAnkiraAccountDemo.read())){event.preventDefault();request.close();show(gate);return;}refreshLink();});
- for(const dialog of [gate,request])dialog.addEventListener('close',()=>returnFocus?.focus());
+/* Explicit premium requests go to the same device inbox as the application modules. */
+(function(root){'use strict';
+const MESSAGE="Vous n'avez pas d'abonnement actif, cette fonctionnalité n'est disponible que pour nos abonnés, en attendant nous vous souhaitons tout de même de profiter de nos applications dont vous avez déjà l'usage.";
+function active(a){return a?.schema===1&&a.status==='active'&&Number.isFinite(Date.parse(a.renewalAt))&&Date.parse(a.renewalAt)>Date.now()}
+function mail(subject,body){return 'mailto:ankira.resilience@gmail.com?subject='+encodeURIComponent(subject)+'&body='+encodeURIComponent(body)}
+root.MonAnkiraSaphir={active,mail,MESSAGE};if(typeof module!=='undefined')module.exports=root.MonAnkiraSaphir;if(typeof document==='undefined')return;
+const topics={savings:{title:'Concrétiser mes économies avec mon conseiller',type:'savings_advice'},assessment:{title:'Demander un bilan personnalisé',type:'household_assessment'},contact:{title:'Contacter mon conseiller',type:'general_advice'}};
+const gate=document.getElementById('saphirDialog'),dialog=document.getElementById('saphirRequestDialog'),textarea=document.getElementById('saphirRequestText'),old=document.getElementById('saphirRequestMail');
+const button=document.createElement('button');button.type='button';button.id=old.id;button.className=old.className;button.textContent='Envoyer ma demande à Ankira';old.replaceWith(button);
+const label=document.createElement('label'),consent=document.createElement('input');consent.type='checkbox';label.className='check';label.append(consent,document.createTextNode(' Je confirme l’envoi de ma demande et des informations utiles de mon foyer.'));button.before(label);const status=document.createElement('p');status.setAttribute('role','status');button.after(status);
+let kind='contact',source=null,busy=false,pending=null;const key='ankira.advisor.mon-pending.v1';try{pending=JSON.parse(sessionStorage.getItem(key)||'null')}catch{}
+function read(k){try{return JSON.parse(localStorage.getItem(k)||'null')}catch{return null}}
+function identity(){let d=read('ankira.data-identity.v1');if(!d){d={id:crypto.randomUUID(),secret:[...crypto.getRandomValues(new Uint8Array(32))].map(n=>n.toString(16).padStart(2,'0')).join('')};localStorage.setItem('ankira.data-identity.v1',JSON.stringify(d))}return d}
+function open(next,b){if(!active(MonAnkiraAccountDemo.read())){gate.showModal();return}kind=pending?.context?.topic||next;source=b;document.getElementById('saphirRequestTitle').textContent=topics[kind].title;textarea.value=pending?.comment||'';consent.checked=false;status.textContent=pending?'Une tentative reste à confirmer. Réessayez le même envoi.':'';if(!dialog.open)dialog.showModal()}
+for(const b of document.querySelectorAll('[data-mon-premium]'))b.addEventListener('click',()=>open(Object.hasOwn(topics,b.dataset.monPremium)?b.dataset.monPremium:'contact',b));
+button.onclick=async()=>{if(busy)return;if(!active(MonAnkiraAccountDemo.read())){status.textContent=MESSAGE;return}const comment=textarea.value.trim();if(!comment||comment.length>4000){status.textContent='Décrivez votre besoin en 4 000 caractères maximum.';return}if(!consent.checked){status.textContent='Confirmez la transmission de votre demande.';return}if(pending&&pending.comment!==comment){status.textContent='Une tentative reste à confirmer. Réessayez le même texte.';return}
+busy=true;button.disabled=true;try{if(!pending){pending={id:crypto.randomUUID(),application:'mon-ankira',request_type:topics[kind].type,comment,context:{topic:kind,source_button:topics[kind].title,household:read('mon-ankira.profile.v1'),priorities:read('mon-ankira.priorities.v1'),summaries:Object.fromEntries(['eau','alimentation','plan72h'].map(a=>[a,read('mon-ankira.summary.v1.'+a)]))}};sessionStorage.setItem(key,JSON.stringify(pending))}
+const cfg=root.ANKIRA_BILLS_CONFIG||{},d=identity();const r=await fetch(String(cfg.url||'').replace(/\/$/,'')+'/functions/v1/ankira-device-advisor',{method:'POST',headers:{'Content-Type':'application/json',apikey:cfg.key||''},body:JSON.stringify({action:'create',...pending,device_id:d.id,device_secret:d.secret}),cache:'no-store',signal:AbortSignal.timeout(25000)});const x=await r.json();if(!r.ok||x.confirmed!==true||x.request_id!==pending.id)throw Error(x.error||'Demande non confirmée');pending=null;sessionStorage.removeItem(key);textarea.value='';consent.checked=false;status.textContent='Demande enregistrée et transmise à votre conseiller.';window.dispatchEvent(new Event('ankira-advice-created'));
+}catch(e){status.textContent=e.message+' Votre tentative est conservée pour réessayer le même envoi.'}finally{busy=false;button.disabled=false}};
+document.getElementById('saphirClose').onclick=()=>gate.close();document.getElementById('saphirRequestClose').onclick=()=>dialog.close();document.getElementById('saphirSubscribe').addEventListener('click',()=>gate.close());for(const d of [gate,dialog])d.addEventListener('close',()=>source?.focus());
 })(typeof window==='undefined'?globalThis:window);
