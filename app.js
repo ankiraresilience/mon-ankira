@@ -87,7 +87,7 @@ function renderInsights(){
  $('syncNote').textContent=water?'Dernière mise à jour Eau · '+new Date(water.updatedAt).toLocaleString('fr-FR',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'}):'Vos indicateurs se mettent à jour avec vos données.';
 }
 function householdFormValues(){
- const data=new FormData($('householdForm')),p={postal:String(data.get('postal')||'').trim()};
+ const data=new FormData($('householdForm')),p={postal:String(data.get('postal')||'').trim(),display_name:String(data.get('display_name')||'').trim(),email:String(data.get('email')||'').trim()};
  for(const key of ['adults','teens','children','dogs','cats',...M.WATER_KEYS]){const raw=data.get(key);p[key]=raw===null||String(raw).trim()===''?NaN:Number(raw);}return p;
 }
 function renderHouseholdNeeds(){const values=M.waterNeeds(householdFormValues());$('householdEssential').textContent=number(values?.essential,2);$('householdHygiene').textContent=number(values?.hygiene,2);}
@@ -96,7 +96,7 @@ $('householdForm').addEventListener('input',renderHouseholdNeeds);
 function render(fillProfile=false){
  $('homeCards').replaceChildren(...M.MODULES.map(card));const p=M.profile();$('householdTitle').textContent=p?'Mon foyer':'Configurer mon foyer';$('householdSummary').textContent=p?(p.adults+p.teens+p.children)+' personne(s) · '+(p.dogs+p.cats)+' chien(s) et chat(s)':'Une seule fois, pour toutes mes applications.';
  $('householdNavHint').textContent=p?'Configuré':'À compléter';$('householdNav').classList.toggle('is-unset',!p);renderAccount();renderAssociation(fillProfile);
- if(fillProfile){const draft=M.draftProfile();for(const key of ['adults','teens','children','dogs','cats','postal','poultry','otherAnimals',...M.WATER_KEYS])$('householdForm').elements[key].value=draft[key]??0;}renderHouseholdNeeds();renderInsights();
+ if(fillProfile){const draft=M.draftProfile();const legacy=M.read('ankira-usage-device-v1',{}).profile||{};$('householdForm').elements.display_name.value=draft.display_name||legacy.display_name||'';$('householdForm').elements.email.value=draft.email||legacy.email||'';for(const key of ['adults','teens','children','dogs','cats','postal','poultry','otherAnimals',...M.WATER_KEYS])$('householdForm').elements[key].value=draft[key]??0;}renderHouseholdNeeds();renderInsights();
 }
 let moduleLoadTicket=0;
 async function loadModule(frame,name){const ticket=++moduleLoadTicket;frame.src='about:blank';if(ticket===moduleLoadTicket&&location.hash.startsWith('#module/'+name))frame.src='modules/'+name+'/index.html';}
@@ -177,3 +177,6 @@ $('monApplyUpdate').onclick=()=>{if(swReg?.waiting&&confirm('Enregistrez vos bro
 if('serviceWorker'in navigator)navigator.serviceWorker.getRegistration(new URL('index.html',document.baseURI).href).then(r=>{if(r)monObserve(r)});
 
 window.addEventListener('message',e=>{if(e.origin===location.origin&&e.source===document.getElementById('moduleFrame').contentWindow&&e.data?.type==='ankira-module-open'&&['eau','alimentation','plan72h'].includes(e.data.module))location.hash='module/'+e.data.module+'/'+encodeURIComponent(e.data.section||'home')});
+
+/* Contact fields are mandatory at the next household save; existing stocks stay available. */
+(()=>{const note=document.createElement('p');note.id='householdContactReminder';note.className='notice';note.innerHTML='Complétez votre nom et votre adresse e-mail dans <a href="#foyer">Mon foyer</a> pour les échanges avec Ankira.';document.getElementById('myActions').before(note);function update(){const p=MonAnkira.profile();note.hidden=!!(p?.display_name?.trim()&&p?.email?.trim())}window.addEventListener('ankira-household-changed',update);update()})();
