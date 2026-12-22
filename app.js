@@ -77,7 +77,7 @@ function renderInsights(){
  top.append(label,value);const bar=document.createElement('div');bar.className='progress'+(s&&s.preparationScore!==null?'':' pending');bar.setAttribute('aria-hidden','true');if(s&&M.AVAILABLE.includes(name)&&s.preparationScore!==null){const fill=document.createElement('span');fill.style.width=s.preparationScore+'%';bar.append(fill);}row.append(top,bar);
  if(name==='eau'&&s?.autonomyDays!==null&&s?.autonomyDays!==undefined){const note=document.createElement('div');note.className='row-note';note.textContent=number(s.autonomyDays,1)+' jour(s) d’eau potable déclarée · objectif '+number(s.goalDays)+' jour(s)';row.append(note);}return row;});$('preparationRows').replaceChildren(...rows);
  const water=currentSummary('eau'),s=water?.savings;
- $('preparationNote').textContent=water?'Indice calculé par Eau. Les autres indices apparaîtront à l’ouverture de leurs applications.':'Commencez par Eau pour retrouver ici vos premiers repères.';
+ $('preparationNote').textContent='Indices issus des dernières données enregistrées dans chaque application. Ouvrez un module pour actualiser son calcul.';
  $('savingsValue').textContent=number(s?.monthlyPotentialEur,2);
  $('savingsNote').textContent=s?.monthlyPotentialEur!==null&&s?.monthlyPotentialEur!==undefined?'Potentiel supplémentaire des actions à mettre en place dans Eau. Ce montant n’est pas une économie déjà mesurée.':'Choisissez des actions à mettre en place dans Eau pour estimer leur potentiel.';
  $('savingDetail').hidden=!s||!s.doneActions;$('savingDetail').textContent=s?.doneActions?s.doneActions+' action(s) déjà en place, sans les recompter dans ce potentiel.':'';
