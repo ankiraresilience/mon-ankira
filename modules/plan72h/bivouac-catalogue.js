@@ -53,6 +53,13 @@ const estimate=estimatedWeights[id];if(estimate){
 }
 };
 const style=document.createElement('style');style.textContent='.biv42-group{border:1px solid #cddce1;border-radius:12px;margin:10px 0;overflow:hidden}.biv42-group>summary{padding:16px;background:#eef4f6;cursor:pointer;font-weight:700;overflow-wrap:anywhere}.biv42-group .guide-row{margin:0;border-radius:0}.biv42-level{display:block;color:#596c76;margin-top:4px;font-size:12px}@media(max-width:480px){.biv42-group .guide-row{gap:8px;padding:12px 8px;grid-template-columns:22px 38px minmax(0,1fr)}.biv42-group .inventory-row-actions{grid-column:3;justify-self:start}.biv42-group .guide-row>div{min-width:0;overflow-wrap:anywhere}}';document.head.append(style);
-window.AnkiraBivouacCatalogue={version:'4.27.0',pool,sections,addedIds:additions.map(e=>e.id),estimatedWeights};
+window.AnkiraBivouacCatalogue={version:'4.28.0',pool,sections,addedIds:additions.map(e=>e.id),estimatedWeights};
 if(active==='inventory')renderEquip();
+
+/* V4.28: one stable object, several discovery categories. */
+for(const [key,name,cat] of [['tarp','Tarp','Protection'],['gas','Réchaud à gaz','Cuisson'],['alcohol','Réchaud à alcool','Cuisson'],['fuel','Combustible compatible','Cuisson'],['saw','Scie pliante','Outils'],['tent','Tente ou abri','Protection']]){const e=CATALOG.find(e=>e.id==='bivouac-'+key);if(e&&e.cat==='Bivouac')e.cat=cat;}
+const categoryPool45=guidePool;
+guidePool=function(){const list=categoryPool45();if(guideMode!=='category'||guideQuery.trim()||guideGroup==='bivouac')return list;const cats=currentGroup()[2];const extras=pool().filter(e=>cats.includes(e.cat));return [...new Map([...list,...extras].map(e=>[e.id,e])).values()].sort((a,b)=>a.name.localeCompare(b.name,'fr'));};
+window.AnkiraBivouacCategories={entries:()=>pool().map(e=>({id:e.id,name:e.name,category:e.cat,groups:GUIDE_GROUPS.filter(g=>g[2].includes(e.cat)||g[0]==='bivouac').map(g=>g[0])}))};
+
 })();
