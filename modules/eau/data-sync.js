@@ -46,7 +46,7 @@ async function collect(){
    records[key]=value;if(value!==null&&(key!=='messages'||value.length))present=true;
   }
   if(!present&&name!==application&&!Object.hasOwn(read(ACK,{}),name))continue;
-  const versions={'mon-ankira':'0.42.0',eau:'3.37.0',alimentation:'3.29.0',plan72h:'4.26.0',messages:'1'};
+  const versions={'mon-ankira':'0.43.0',eau:'3.37.0',alimentation:'3.29.0',plan72h:'4.27.0',messages:'1'};
   const source={origin:location.origin,app_version:name===application?(script.dataset.version||versions[name]||'1'):(versions[name]||'1')};
   const original={schema:1,application:name,records,source,profile:{...profile,...(name==='mon-ankira'?{accompaniment:accompaniment()}:{}),...(name==='eau'?{current_water:waterSummary(records.ankira_eau_v2)}:{})}};
   const p=C.clean(original);p.redactedTechnicalFields=C.canonical(original)!==C.canonical(p);
