@@ -53,7 +53,7 @@ const estimate=estimatedWeights[id];if(estimate){
 }
 };
 const style=document.createElement('style');style.textContent='.biv42-group{border:1px solid #cddce1;border-radius:12px;margin:10px 0;overflow:hidden}.biv42-group>summary{padding:16px;background:#eef4f6;cursor:pointer;font-weight:700;overflow-wrap:anywhere}.biv42-group .guide-row{margin:0;border-radius:0}.biv42-level{display:block;color:#596c76;margin-top:4px;font-size:12px}@media(max-width:480px){.biv42-group .guide-row{gap:8px;padding:12px 8px;grid-template-columns:22px 38px minmax(0,1fr)}.biv42-group .inventory-row-actions{grid-column:3;justify-self:start}.biv42-group .guide-row>div{min-width:0;overflow-wrap:anywhere}}';document.head.append(style);
-window.AnkiraBivouacCatalogue={version:'4.28.0',pool,sections,addedIds:additions.map(e=>e.id),estimatedWeights};
+window.AnkiraBivouacCatalogue={version:'4.28.0',pool,sections,categoryMap:Object.fromEntries(additions.map(e=>[e.id,{section:e.section,cat:e.cat}])),addedIds:additions.map(e=>e.id),estimatedWeights};
 if(active==='inventory')renderEquip();
 
 /* V4.28: one stable object, several discovery categories. */
