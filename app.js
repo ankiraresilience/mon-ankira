@@ -109,7 +109,7 @@ function warmSummary(){
 function navigate(){
  let route=location.hash.slice(1)||'accueil';if(route==='modules')route='accueil';const parts=route.split('/'),name=parts[0]==='module'?parts[1]:null,section=parts[2]||null;
  if(name&&!M.AVAILABLE.includes(name)){location.replace('#accueil');return;}
- if(name&&(!M.profile()||!AnkiraHousehold.approved())){location.replace('#accueil');requestModule(name);return;}
+ if(name&&!((name==='plan72h'&&section==='crisis')||(['eau','alimentation'].includes(name)&&section==='emergency'))&&(!M.profile()||!AnkiraHousehold.approved())){location.replace('#accueil');requestModule(name);return;}
  const target=name?'moduleView':route==='notifications'?'notifications':route==='abonnement'||route==='desabonnement'?'accountRequest':route==='foyer'?'foyer':route==='actions'?'actionsView':'accueil';if(target==='accountRequest')renderRequest(route==='desabonnement'?'cancel':'subscribe');for(const view of document.querySelectorAll('main>.view'))view.hidden=view.id!==target;
  for(const a of document.querySelectorAll('.bottom-nav a')){if(a.hash==='#'+(name?'accueil':target))a.setAttribute('aria-current','page');else a.removeAttribute('aria-current');}
  document.body.classList.toggle('module-open',!!name);
@@ -154,7 +154,7 @@ $('restore').onchange=async e=>{const file=e.target.files[0];if(!file)return;try
 
 function connection(){$('network').textContent=navigator.onLine?'Connecté':'Hors connexion';$('network').classList.toggle('offline',!navigator.onLine);}
 function installed(){return window.matchMedia('(display-mode: standalone)').matches||window.matchMedia('(display-mode: fullscreen)').matches||navigator.standalone===true;}
-function installationGate(){const gate=!preview&&!installed();$('installGate').hidden=!gate;$('appContent').hidden=gate;$('previewNotice').hidden=!preview;if(gate)document.body.classList.remove('module-open');
+function installationGate(){const gate=!preview&&!installed()&&!/^#module\/(?:eau\/emergency|alimentation\/emergency|plan72h\/crisis)$/.test(location.hash);$('installGate').hidden=!gate;$('appContent').hidden=gate;$('previewNotice').hidden=!preview;if(gate)document.body.classList.remove('module-open');
  if(/iphone|ipad|ipod/i.test(navigator.userAgent)){$('installHelp').textContent='Dans Safari : Partager → Sur l’écran d’accueil. Ouvrez ensuite Mon Ankira depuis son icône.';}else $('installHelp').textContent=installPrompt?'Installez Mon Ankira, puis ouvrez-la depuis son icône.':'Si le bouton ne propose pas encore l’installation, utilisez le menu du navigateur → Installer l’application, puis ouvrez son icône.';
 }
 window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();installPrompt=e;installationGate();});$('install').onclick=async()=>{if(installPrompt){await installPrompt.prompt();await installPrompt.userChoice;installPrompt=null;installationGate();}else installationGate();};window.addEventListener('appinstalled',()=>{installPrompt=null;$('installHelp').textContent='Installation effectuée. Ouvrez maintenant Mon Ankira depuis son icône.';});window.matchMedia('(display-mode: standalone)').addEventListener('change',installationGate);
