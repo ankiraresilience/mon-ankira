@@ -1,4 +1,4 @@
-/* V3.34.0 — simple scenarios, optional assumptions, existing adviser circuit. */
+/* V3.34.1 — simple scenarios, optional assumptions, existing adviser circuit. */
 (()=>{'use strict';
 const M=AnkiraFoodScenarios,$id=id=>document.getElementById(id),nf=(x,d=1)=>Number(x).toLocaleString('fr-FR',{maximumFractionDigits:d}),node=(tag,text,cls)=>{const e=document.createElement(tag);if(text!==undefined)e.textContent=text;if(cls)e.className=cls;return e;};
 const kinds={power:'Sans électricité',noWater:'Sans eau courante',noCook:'Sans cuisson'};
