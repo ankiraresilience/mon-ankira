@@ -4,7 +4,7 @@
  const KEY='mon-ankira.account-demo.v1',EMAIL='ankira.resilience@gmail.com',PRICE=30;
  function initial(){return {schema:1,status:'active',renewalAt:'2027-01-15T10:00:00+01:00',waterPurchase:'one_shot'};}
  function valid(a){return !!a&&a.schema===1&&['active','inactive'].includes(a.status)&&Number.isFinite(Date.parse(a.renewalAt))&&(a.waterPurchase===undefined||['none','one_shot','discovery'].includes(a.waterPurchase));}
- function read(){try{const a=JSON.parse(localStorage.getItem(KEY)||'null');return valid(a)?{...initial(),...a}:initial();}catch{return initial();}}
+ function read(){const a=root.AnkiraSaphirAccess?.snapshot();return {schema:1,status:a?.active?'active':'inactive',renewalAt:a?.paid_until||'1970-01-01T00:00:00Z',waterPurchase:'none'};}
  function waterPurchase(a){
   const kind=a.waterPurchase||'none';
   if(kind==='one_shot')return {kind,module:'eau',title:'Eau · achat à l’unité',price:40,payment:'Paiement unique',access:'Accès sans limite de durée',badge:'Acquis',expiry:null,note:'Toutes les mises à jour publiées pour Eau sont incluses. Notifications et conseiller non inclus.'};

@@ -1,10 +1,10 @@
 /* Explicit premium requests go to the same device inbox as the application modules. */
 (function(root){'use strict';
 const MESSAGE="Vous n'avez pas d'abonnement actif, cette fonctionnalité n'est disponible que pour nos abonnés, en attendant nous vous souhaitons tout de même de profiter de nos applications dont vous avez déjà l'usage.";
-function active(a){return a?.schema===1&&a.status==='active'&&Number.isFinite(Date.parse(a.renewalAt))&&Date.parse(a.renewalAt)>Date.now()}
+function active(){return root.AnkiraSaphirAccess?.active()===true}
 function mail(subject,body){return 'mailto:ankira.resilience@gmail.com?subject='+encodeURIComponent(subject)+'&body='+encodeURIComponent(body)}
 root.MonAnkiraSaphir={active,mail,MESSAGE};if(typeof module!=='undefined')module.exports=root.MonAnkiraSaphir;if(typeof document==='undefined')return;
-const topics={savings:{title:'Concrétiser mes économies avec mon conseiller',type:'savings_advice'},assessment:{title:'Demander un bilan personnalisé',type:'household_assessment'},contact:{title:'Contacter mon conseiller',type:'general_advice'}};
+const topics={savings:{title:'Concrétiser mes économies avec mon conseiller',type:'savings_advice'},assessment:{title:'Demander un bilan personnalisé',type:'household_assessment'},contact:{title:'Mon conseiller ANKIRA',type:'general_advice'}};
 const gate=document.getElementById('saphirDialog'),dialog=document.getElementById('saphirRequestDialog'),textarea=document.getElementById('saphirRequestText'),old=document.getElementById('saphirRequestMail');
 const button=document.createElement('button');button.type='button';button.id=old.id;button.className=old.className;button.textContent='Envoyer ma demande à Ankira';old.replaceWith(button);
 const status=document.createElement('p');status.setAttribute('role','status');button.after(status);

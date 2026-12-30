@@ -1,4 +1,4 @@
-/* V3.33.0 — simple scenarios, optional assumptions, existing adviser circuit. */
+/* V3.34.0 — simple scenarios, optional assumptions, existing adviser circuit. */
 (()=>{'use strict';
 const M=AnkiraFoodScenarios,$id=id=>document.getElementById(id),nf=(x,d=1)=>Number(x).toLocaleString('fr-FR',{maximumFractionDigits:d}),node=(tag,text,cls)=>{const e=document.createElement(tag);if(text!==undefined)e.textContent=text;if(cls)e.className=cls;return e;};
 const kinds={power:'Sans électricité',noWater:'Sans eau courante',noCook:'Sans cuisson'};
@@ -27,7 +27,7 @@ function explanationDetails(r){const d=node('details',undefined,'scenario-detail
  if(r.water?.rawSelected)d.append(node('p',r.water.rawAvailable?'L’estimation avec réserve à traiter respecte le stock brut, la production quotidienne et les capacités restantes des filtres.':'La réserve à traiter choisie dans Eau est indisponible pour ce scénario : vérifiez les capacités du filtre'+(r.water.rawBlockedByPower?' et son fonctionnement sans électricité.':'.')));
  list(d,r.assumptions);if(r.partial)d.append(node('p','Des hypothèses de catalogue sont incluses. Vous pouvez les affiner sans que cela soit obligatoire.','smallnote'));
  if(count){const sub=node('details');sub.append(node('summary','Produits non retenus'));list(sub,(r.excluded||r.exclusions||[]).map(x=>(x.i?.name||x.name)+' — '+x.why));d.append(sub)}return d;}
-function inactive(){try{return JSON.parse(localStorage.getItem('mon-ankira.account-demo.v1')||'null')?.status==='inactive'}catch{return true}}
+function inactive(){return !window.AnkiraSaphirAccess?.active()}
 function contact(kind,r){if(inactive()){window.AnkiraFoodReserves.contact();return;}
  const label=kinds[kind]||'Ma situation actuelle',summary=M.compact(r);
  AnkiraAdvisor.open({application:'alimentation',type:'stock_analysis',title:'Faire vérifier mon autonomie — '+label,summary:'Relisez votre demande. Votre conseiller recevra le foyer, les réserves et les hypothèses de cette estimation.',context:()=>({...AnkiraFoodReserves.context(),scenario:kind,scenarioFlags:kind==='combined'?currentFlags():{[kind]:true},scenarioEstimate:summary}),blocked:inactive});
